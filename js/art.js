@@ -1,154 +1,31 @@
 // ============================================================================
-// 精繪卡牌原畫映射與立體奇幻徽章系統 (Painted Fantasy Artwork & Sculpted Emblem Engine)
-// 將全部 200 張基礎卡、32 張衍生卡、9 大英雄與全介面圖示升級為精繪原畫與立體金屬寶石徽章
+// 獨立一卡一畫原畫載入器與立體奇幻徽章系統 (1-to-1 Dedicated Card Art & Emblem Engine)
+// 每張卡牌（400 張可收集卡 + 44 張衍生卡 + 9 大英雄技能）皆載入專屬獨立彩繪圖檔，絕不重複共用！
 // ============================================================================
 (function (global) {
   'use strict';
 
   const artHtmlCache = new Map();
 
-  function hashStr(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return h >>> 0;
-  }
-
-  const DIRECT_ART_THEMES = new Set([
-    'alakir', 'alchemist', 'ancestral', 'annoyotron', 'antonidas', 'arcane_armor', 'ashbringer',
-    'bear_lion', 'big_game_hunter', 'blood_knight', 'boar_kodo', 'boombots', 'brawl', 'buccaneer',
-    'cenarius', 'coin_treasure', 'cultist', 'deathlord', 'deathwing', 'demon', 'dragon', 'dryad',
-    'earth_elemental', 'explorer', 'faceless', 'fire_elemental', 'gorehowl', 'griffin',
-    'healer_priestess', 'imp_portal', 'jouster', 'king_krush', 'kingsbane', 'knight', 'kraken',
-    'lava_burst', 'lich', 'lightbomb', 'mage_scholar', 'malganis', 'malygos', 'mech',
-    'molten_giant', 'murloc', 'nozdormu', 'ogre_magi', 'orc_berserker', 'panther_raptor',
-    'phoenix', 'pirate', 'portal', 'rhino', 'rogue_assassin', 'scarab', 'sea_giant',
-    'secret_rune', 'shadowflame', 'sheep_wisp', 'shield_armor', 'shredder', 'siege_tank',
-    'snake_frog', 'spell_arcane', 'spell_fire', 'spell_frost', 'spell_holy', 'spell_lightning',
-    'spell_nature', 'spell_shadow', 'spider', 'starfall', 'sylvanas', 'thaurissan', 'tirion',
-    'totem', 'treant', 'turtle_croc', 'undead', 'valkyr', 'vancleef', 'weapon_axe',
-    'weapon_bow', 'weapon_dagger', 'weapon_hammer', 'weapon_sword', 'wizard_staff', 'wolf',
-    'yeti_ogre', 'ysera'
-  ]);
-
-  // 依據卡牌主題、英雄技能、種族、類型與職業對應至 100 幅精繪奇幻油畫圖檔
+  // 嚴格 1 對 1 對應至 assets/cards/<id>.jpg 專屬獨立彩繪（連動態衍生卡亦擁有專屬畫作）
   function resolveArtworkFile(card) {
-    const id = card.id || '';
-    const t = (card.artTheme || '').toLowerCase();
-    const tribe = card.tribe || '';
-    const type = card.type || '';
-    const cls = card.class || 'neutral';
-
-    // 9 大英雄技能專屬原畫
-    if (id === 'hp_mage') return 'art_spell_fire.jpg';
-    if (id === 'hp_warrior') return 'art_shield_armor.jpg';
-    if (id === 'hp_hunter') return 'art_weapon_bow.jpg';
-    if (id === 'hp_paladin') return 'art_knight.jpg';
-    if (id === 'hp_priest') return 'art_spell_holy.jpg';
-    if (id === 'hp_rogue') return 'art_weapon_dagger.jpg';
-    if (id === 'hp_shaman') return 'art_totem.jpg';
-    if (id === 'hp_warlock') return 'art_spell_shadow.jpg';
-    if (id === 'hp_druid') return 'art_bear_lion.jpg';
-
-    // 若主題直接命中專屬原畫檔名則優先採用
-    if (DIRECT_ART_THEMES.has(t)) return `art_${t}.jpg`;
-
-    // 特殊主題優先精準配對
-    if (/coin|treasure/.test(t)) return 'art_coin_treasure.jpg';
-    if (/secret/.test(t) || type === 'secret') return 'art_secret_rune.jpg';
-    if (/sheep|wisp|mirror/.test(t)) return 'art_sheep_wisp.jpg';
-    if (/snake|frog|ooze|poison/.test(t)) return 'art_snake_frog.jpg';
-    if (/turtle|croc/.test(t)) return 'art_turtle_croc.jpg';
-    if (/boar|kodo/.test(t)) return 'art_boar_kodo.jpg';
-    if (/dragon|drake|alexstrasza|wyvern|wyrm|faerie_dragon/.test(t) || tribe === 'dragon') return 'art_dragon.jpg';
-    if (/murloc|naga/.test(t) || tribe === 'murloc') return 'art_murloc.jpg';
-    if (/totem/.test(t) || tribe === 'totem') return 'art_totem.jpg';
-    if (/mech|gear|rocket/.test(t) || tribe === 'mech') return 'art_mech.jpg';
-    if (/undead|abom|acolyte/.test(t) || tribe === 'undead') return 'art_undead.jpg';
-    if (/pirate/.test(t) || tribe === 'pirate') return 'art_pirate.jpg';
-    if (/demon|void|imp|pit_lord|doomguard/.test(t) || tribe === 'demon') return 'art_demon.jpg';
-    if (/ragnaros|fire_elemental|infernal/.test(t)) return 'art_fire_elemental.jpg';
-    if (/treant|ancient_tree|keeper_grove/.test(t)) return 'art_treant.jpg';
-    if (/yeti|boulderfist|ogre|gorilla|troll|goblin|kobold/.test(t)) return 'art_yeti_ogre.jpg';
-    if (/wolf|hyena|hound|worgen|wolfrider|frostwolf/.test(t)) return 'art_wolf.jpg';
-    if (/panther|raptor|tiger|swipe|savage|fang/.test(t)) return 'art_panther_raptor.jpg';
-    if (/bear|lion|houndmaster|mark_wild/.test(t)) return 'art_bear_lion.jpg';
-
-    // 武器與裝備
-    if (/hammer|doomhammer|dwarf/.test(t)) return 'art_weapon_hammer.jpg';
-    if (/axe|reaper|cleave|whirlwind|execute|taskmaster/.test(t)) return 'art_weapon_axe.jpg';
-    if (/bow|arrow|multishot|elf_archer|hunters_mark/.test(t)) return 'art_weapon_bow.jpg';
-    if (/dagger|backstab|eviscerate|fan_knives|blade_flurry|assassin_blade|cold_blood|sap/.test(t)) return 'art_weapon_dagger.jpg';
-    if (/silver_sword|sword_strike|weaponsmith/.test(t)) return 'art_weapon_sword.jpg';
-    if (/shield|armor|argus|divine_shield/.test(t)) return 'art_shield_armor.jpg';
-
-    // 法術學派
-    if (/fireball|flamestrike|hellfire|soulfire|inner_fire|flame/.test(t)) return 'art_spell_fire.jpg';
-    if (/frost|blizzard|water_elemental|ice/.test(t)) return 'art_spell_frost.jpg';
-    if (/lightning|storm|air_elemental|windfury|earth_shock|rockbiter/.test(t)) return 'art_spell_lightning.jpg';
-    if (/arcane|tome|mind|thought|silence/.test(t)) return 'art_spell_arcane.jpg';
-    if (/shadow|mortal_coil|drain_life|siphon_soul|twisting_nether|demonfire/.test(t)) return 'art_spell_shadow.jpg';
-    if (/innervate|moonfire|wild_growth|nature|nourish|healing_touch|claw/.test(t)) return 'art_spell_nature.jpg';
-    if (/holy|light|consecration|crown|smite|divine_spirit|power_shield|circle_healing|humility|scales/.test(t)) return 'art_spell_holy.jpg';
-
-    // 角色職業原型
-    if (/cleric|priestess|sun_cleric|sunwalker|healer|voodoo|brewmaster/.test(t)) return 'art_healer_priestess.jpg';
-    if (/mage|scholar|spellbreaker/.test(t)) return 'art_mage_scholar.jpg';
-    if (/rogue|si7|assassinate|sprint/.test(t)) return 'art_rogue_assassin.jpg';
-    if (/berserker|orc|grommash|bloodlust|sergeant|gladiator/.test(t)) return 'art_orc_berserker.jpg';
-    if (/knight|footman|squire|stormwind|paladin|guardian|templar|silvermoon|banner/.test(t)) return 'art_knight.jpg';
-
-    // 職業保底對應
-    const fallbackByClass = {
-      mage: 'art_spell_arcane.jpg',
-      warrior: 'art_orc_berserker.jpg',
-      hunter: 'art_wolf.jpg',
-      paladin: 'art_knight.jpg',
-      priest: 'art_healer_priestess.jpg',
-      rogue: 'art_rogue_assassin.jpg',
-      shaman: 'art_totem.jpg',
-      warlock: 'art_demon.jpg',
-      druid: 'art_treant.jpg',
-      neutral: 'art_knight.jpg'
-    };
-    return fallbackByClass[cls] || 'art_knight.jpg';
+    if (!card || !card.id) return 'c001.jpg';
+    const id = String(card.id);
+    if (id === 't_custom_土狼') return 't_custom_hyena.jpg';
+    if (id === 't_custom_血化軟泥') return 't_custom_ooze.jpg';
+    return `${id}.jpg`;
   }
 
-  // 每張牌具備獨特取景焦點、光暈色溫與微幅色相層次，讓同族原畫也呈現豐富差異
   function renderCardArt(card) {
     if (!card) return '';
-    const cacheKey = card.id || card.name || 'default';
+    const cacheKey = card.id || card.name || 'c001';
     if (artHtmlCache.has(cacheKey)) return artHtmlCache.get(cacheKey);
 
     const file = resolveArtworkFile(card);
-    const seed = hashStr(cacheKey + '_' + (card.artTheme || ''));
-    const posX = 32 + (seed % 37); // 32% ~ 68%
-    const posY = 26 + ((seed >> 4) % 38); // 26% ~ 64%
-    const zoom = 1.06 + ((seed >> 8) % 14) * 0.01; // 1.06 ~ 1.19
-    const hueShift = ((seed >> 12) % 19) - 9; // -9deg ~ +9deg
-    const sat = 1.06 + ((seed >> 16) % 12) * 0.01;
-
-    const glowColors = {
-      mage: 'rgba(56, 189, 248, 0.28)',
-      warrior: 'rgba(239, 68, 68, 0.26)',
-      hunter: 'rgba(74, 222, 128, 0.24)',
-      paladin: 'rgba(250, 204, 21, 0.28)',
-      priest: 'rgba(248, 250, 252, 0.24)',
-      rogue: 'rgba(168, 85, 247, 0.26)',
-      shaman: 'rgba(59, 130, 246, 0.28)',
-      warlock: 'rgba(192, 132, 252, 0.28)',
-      druid: 'rgba(163, 230, 53, 0.24)',
-      neutral: 'rgba(245, 158, 11, 0.18)'
-    };
-    const rim = glowColors[card.class] || glowColors.neutral;
-
     const html = `
       <div class="painted-art-box">
-        <img src="assets/art/${file}" alt="" draggable="false" class="painted-art-img"
-             style="object-position:${posX}% ${posY}%; transform:scale(${zoom.toFixed(2)}); filter:hue-rotate(${hueShift}deg) saturate(${sat.toFixed(2)}) contrast(1.05);" />
-        <div class="painted-art-vignette" style="box-shadow: inset 0 0 18px ${rim}, inset 0 -10px 16px rgba(0,0,0,0.65);"></div>
+        <img src="assets/cards/${file}" alt="" decoding="async" draggable="false" class="painted-art-img" />
+        <div class="painted-art-vignette"></div>
       </div>
     `;
     artHtmlCache.set(cacheKey, html);
@@ -159,7 +36,7 @@
     const safeCls = classId || 'mage';
     return `
       <div class="painted-art-box hero-painted-box">
-        <img src="assets/art/hero_${safeCls}.jpg" alt="" draggable="false" class="painted-art-img hero-painted-img" />
+        <img src="assets/art/hero_${safeCls}.jpg" alt="" decoding="async" draggable="false" class="painted-art-img hero-painted-img" />
         <div class="painted-art-vignette hero-vignette"></div>
       </div>
     `;
@@ -168,12 +45,11 @@
   function renderCardBack() {
     return `
       <div class="cardback-art-wrap">
-        <img src="assets/art/ui_cardback.jpg" alt="" draggable="false" class="cardback-art-img" />
+        <img src="assets/art/ui_cardback.jpg" alt="" decoding="async" draggable="false" class="cardback-art-img" />
       </div>
     `;
   }
 
-  // 立體金屬與寶石向量徽章庫（完全取代純文字 Emoji 圖示）
   const SVG_ICONS = {
     brandCrest: `<svg viewBox="0 0 36 36" class="ui-svg-icon"><defs><radialGradient id="g_crest" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#bae6fd"/><stop offset="45%" stop-color="#0284c7"/><stop offset="100%" stop-color="#1e3a8a"/></radialGradient></defs><circle cx="18" cy="18" r="16" fill="#92400e" stroke="#fde047" stroke-width="2.2"/><circle cx="18" cy="18" r="11.5" fill="url(#g_crest)" stroke="#fef08a" stroke-width="1.4"/><path d="M18,9 C23,9 26,13 24,18 C22,22 17,22 16,18 C15,15 18,14 20,16" fill="none" stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round"/></svg>`,
 
@@ -210,6 +86,10 @@
     soundOff: `<svg viewBox="0 0 20 20" class="ui-svg-icon"><polygon points="3,7 7,7 12,3 12,17 7,13 3,13" fill="#94a3b8"/><line x1="14" y1="7" x2="19" y2="13" stroke="#f87171" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="7" x2="14" y2="13" stroke="#f87171" stroke-width="2" stroke-linecap="round"/></svg>`,
 
     swords: `<svg viewBox="0 0 24 24" class="ui-svg-icon"><path d="M4,20 L9,15 M6,14 L10,18 M8,16 L19,5 L20,4 L19,8 L8,16 Z" stroke="#fef9c3" stroke-width="1.8" fill="#fde047" stroke-linecap="round"/><path d="M20,20 L15,15 M18,14 L14,18 M16,16 L5,5 L4,4 L5,8 L16,16 Z" stroke="#fef9c3" stroke-width="1.8" fill="#fde047" stroke-linecap="round"/></svg>`,
+
+    globe: `<svg viewBox="0 0 20 20" class="ui-svg-icon"><circle cx="10" cy="10" r="8" fill="none" stroke="#7dd3fc" stroke-width="1.7"/><ellipse cx="10" cy="10" rx="3.8" ry="8" fill="none" stroke="#7dd3fc" stroke-width="1.4"/><line x1="2.2" y1="10" x2="17.8" y2="10" stroke="#7dd3fc" stroke-width="1.4"/></svg>`,
+
+    copy: `<svg viewBox="0 0 20 20" class="ui-svg-icon"><rect x="6" y="6" width="10" height="11" rx="2" fill="none" stroke="#fef08a" stroke-width="1.7"/><path d="M4,13 V4 A1.5,1.5 0 0,1 5.5,2.5 H13" fill="none" stroke="#fef08a" stroke-width="1.7" stroke-linecap="round"/></svg>`,
 
     emote: `<svg viewBox="0 0 20 20" class="ui-svg-icon"><path d="M3,4 H17 A2,2 0 0,1 19,6 V13 A2,2 0 0,1 17,15 H9 L5,18 V15 H3 A2,2 0 0,1 1,13 V6 A2,2 0 0,1 3,4 Z" fill="#fde68a" stroke="#78350f" stroke-width="1.2"/></svg>`,
 

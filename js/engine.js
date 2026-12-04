@@ -12,10 +12,11 @@
   const MAX_SECRETS = 5;
   const HERO_START_HP = 30;
 
-  function shuffle(arr) {
+  function shuffleWithRng(arr, randFn) {
+    const rnd = randFn || Math.random;
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rnd() * (i + 1));
       const tmp = a[i];
       a[i] = a[j];
       a[j] = tmp;
@@ -38,18 +39,44 @@
       this.activePlayer = 0;
       this.firstPlayer = 0;
       this.minionsDiedThisTurn = 0;
+      this.isOnlinePvP = !!(config && config.isOnlinePvP);
+
+      const rawSeed = (config && typeof config.seed === 'number')
+        ? (config.seed >>> 0)
+        : ((Math.random() * 0xFFFFFFFF) >>> 0);
+      this.seed = rawSeed || 987654321;
+      this.rngState = this.seed;
+
+      this.mulliganSubmitted = [false, false];
+      this.mulliganSelections = [[], []];
 
       const p0Class = (config && config.playerClass) || 'mage';
       const p1Class = (config && config.aiClass) || 'warrior';
       const p0DeckIds = (config && config.playerDeck) || global.CardDB.getStarterDeck(p0Class).cards;
       const p1DeckIds = (config && config.aiDeck) || global.CardDB.getStarterDeck(p1Class).cards;
+      const p0Name = config && config.player0Name;
+      const p1Name = config && config.player1Name;
 
       this.players = [
-        this.createPlayer(0, p0Class, p0DeckIds, false),
-        this.createPlayer(1, p1Class, p1DeckIds, true)
+        this.createPlayer(0, p0Class, p0DeckIds, false, p0Name),
+        this.createPlayer(1, p1Class, p1DeckIds, !this.isOnlinePvP, p1Name)
       ];
 
-      this.setupMatch(config && typeof config.firstPlayer === 'number' ? config.firstPlayer : Math.floor(Math.random() * 2));
+      const firstP = (config && typeof config.firstPlayer === 'number')
+        ? config.firstPlayer
+        : Math.floor(this.nextRandom() * 2);
+      this.setupMatch(firstP);
+    }
+
+    nextRandom() {
+      let t = (this.rngState = (this.rngState + 0x6D2B79F5) >>> 0);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    shuffleArray(arr) {
+      return shuffleWithRng(arr, () => this.nextRandom());
     }
 
     nextUid(prefix) {
@@ -76,9 +103,9 @@
       if (this.combatLog.length > 60) this.combatLog.length = 60;
     }
 
-    createPlayer(idx, classId, deckCardIds, isAI) {
+    createPlayer(idx, classId, deckCardIds, isAI, customName) {
       const heroMeta = global.CardDB.HERO_CLASSES[classId] || global.CardDB.HERO_CLASSES.mage;
-      const shuffledIds = shuffle(deckCardIds);
+      const shuffledIds = this.shuffleArray(deckCardIds);
       const deck = shuffledIds.map(cardId => ({
         uid: this.nextUid('card'),
         cardId,
@@ -89,7 +116,9 @@
         idx,
         isAI: !!isAI,
         classId,
-        heroName: heroMeta.heroName,
+        heroName: customName ? `${customName}（${heroMeta.name}）` : heroMeta.heroName,
+        rawHeroName: heroMeta.heroName,
+        customName: customName || '',
         hp: HERO_START_HP,
         maxHp: HERO_START_HP,
         armor: 0,
@@ -125,8 +154,10 @@
       for (let i = 0; i < 3; i++) this.drawInitialCard(firstPlayerIdx);
       for (let i = 0; i < 4; i++) this.drawInitialCard(secondPlayerIdx);
 
-      // AI 自動完成智慧換牌 (保留 <= 3 費的卡牌，換掉 >= 4 費卡牌)
-      this.performAIMulligan(1);
+      // 單機模式下 AI 自動提交換牌選擇（待玩家確認後按固定順序 0 -> 1 結算）
+      if (!this.isOnlinePvP) {
+        this.performAIMulligan(1);
+      }
     }
 
     drawInitialCard(playerIdx) {
@@ -143,7 +174,8 @@
         const def = global.CardDB.getCard(hc.cardId);
         if (def && def.cost >= 4) replaceIndices.push(i);
       });
-      this.applyMulliganSwap(aiIdx, replaceIndices);
+      this.mulliganSubmitted[aiIdx] = true;
+      this.mulliganSelections[aiIdx] = replaceIndices;
     }
 
     applyMulliganSwap(playerIdx, indicesToReplace) {
@@ -168,21 +200,35 @@
           p.hand.push(p.deck.shift());
         }
       }
-      p.deck = shuffle(p.deck.concat(returned));
+      p.deck = this.shuffleArray(p.deck.concat(returned));
+    }
+
+    submitMulligan(seatIdx, indicesToReplace) {
+      if (this.phase !== 'mulligan') return { ok: false, started: false };
+      if (this.mulliganSubmitted[seatIdx]) return { ok: true, started: false };
+
+      this.mulliganSubmitted[seatIdx] = true;
+      this.mulliganSelections[seatIdx] = (indicesToReplace || []).slice();
+
+      if (this.mulliganSubmitted[0] && this.mulliganSubmitted[1]) {
+        // 固定以座位 0 -> 座位 1 順序執行洗牌，確保雙端亂數序列 100% 一致！
+        this.applyMulliganSwap(0, this.mulliganSelections[0]);
+        this.applyMulliganSwap(1, this.mulliganSelections[1]);
+
+        const secondIdx = 1 - this.firstPlayer;
+        this.addCardToHand(secondIdx, 't_coin', 0, true);
+        this.log(`${this.players[secondIdx].heroName}（後手）獲得了「幸運幣」。`, secondIdx);
+
+        this.phase = 'playing';
+        this.turnNumber = 1;
+        this.startTurn(this.firstPlayer);
+        return { ok: true, started: true };
+      }
+      return { ok: true, started: false };
     }
 
     confirmPlayerMulligan(indicesToReplace) {
-      if (this.phase !== 'mulligan') return;
-      this.applyMulliganSwap(0, indicesToReplace || []);
-
-      // 後手玩家獲得一張「幸運幣」
-      const secondIdx = 1 - this.firstPlayer;
-      this.addCardToHand(secondIdx, 't_coin', 0, true);
-      this.log(`${this.players[secondIdx].heroName}（後手）獲得了「幸運幣」。`, secondIdx);
-
-      this.phase = 'playing';
-      this.turnNumber = 1;
-      this.startTurn(this.firstPlayer);
+      return this.submitMulligan(0, indicesToReplace || []);
     }
 
     // ========================================================================
@@ -1191,7 +1237,7 @@
                 t.kind === 'hero' ? this.players[t.player].hp > 0 : (t.obj.hp > 0 && !t.obj.mortallyWounded)
               );
               if (pool.length === 0) break;
-              const pick = pool[Math.floor(Math.random() * pool.length)];
+              const pick = pool[Math.floor(this.nextRandom() * pool.length)];
               this.emit('missile', { player: playerIdx, targetRef: pick.kind === 'hero' ? this.heroRef(pick.player) : this.minionRef(pick.obj) });
               if (pick.kind === 'hero') {
                 this.dealDamageToHero(pick.player, 1, { ownerIdx: playerIdx });
@@ -1204,7 +1250,7 @@
 
           case 'multi_target_damage': {
             const amt = (eff.amount || 1) + spellBonus;
-            const pool = shuffle(e.board.filter(m => m.hp > 0 && !m.mortallyWounded));
+            const pool = this.shuffleArray(e.board.filter(m => m.hp > 0 && !m.mortallyWounded));
             const picked = pool.slice(0, eff.count || 2);
             for (const m of picked) {
               this.dealDamageToMinion(m, amt, { ownerIdx: playerIdx });
@@ -1381,7 +1427,7 @@
           case 'summon_random': {
             const pool = eff.pool || [];
             if (pool.length > 0) {
-              const pick = pool[Math.floor(Math.random() * pool.length)];
+              const pick = pool[Math.floor(this.nextRandom() * pool.length)];
               this.summonMinionById(playerIdx, pick);
             }
             break;
@@ -1391,7 +1437,7 @@
             const basicIds = ['t_totem_heal', 't_totem_searing', 't_totem_stoneclaw', 't_totem_wrath'];
             const available = basicIds.filter(tid => !p.board.some(m => m.cardId === tid));
             if (available.length > 0 && p.board.length < MAX_BOARD) {
-              const pick = available[Math.floor(Math.random() * available.length)];
+              const pick = available[Math.floor(this.nextRandom() * available.length)];
               this.summonMinionById(playerIdx, pick);
             }
             break;
@@ -1530,7 +1576,7 @@
             const n = eff.count || 1;
             for (let i = 0; i < n; i++) {
               if (p.hand.length === 0) break;
-              const rIdx = Math.floor(Math.random() * p.hand.length);
+              const rIdx = Math.floor(this.nextRandom() * p.hand.length);
               const removed = p.hand.splice(rIdx, 1)[0];
               const rDef = global.CardDB.getCard(removed.cardId);
               p.graveyard.push(removed.cardId);
@@ -1543,7 +1589,7 @@
           case 'copy_enemy_cards': {
             const pool = eff.source === 'hand' ? e.hand : e.deck;
             if (pool.length > 0) {
-              const picks = shuffle(pool).slice(0, eff.count || 1);
+              const picks = this.shuffleArray(pool).slice(0, eff.count || 1);
               picks.forEach(item => this.addCardToHand(playerIdx, item.cardId, 0));
             }
             break;
@@ -1612,7 +1658,7 @@
             const allAlive = p.board.filter(m => m.hp > 0 && !m.mortallyWounded)
               .concat(e.board.filter(m => m.hp > 0 && !m.mortallyWounded));
             if (allAlive.length >= 2) {
-              const winner = allAlive[Math.floor(Math.random() * allAlive.length)];
+              const winner = allAlive[Math.floor(this.nextRandom() * allAlive.length)];
               allAlive.forEach(m => {
                 if (m.uid !== winner.uid) m.mortallyWounded = true;
               });
@@ -1713,7 +1759,7 @@
             const count = eff.count || 1;
             for (let i = 0; i < count; i++) {
               if (p.board.length >= MAX_BOARD || p.deadFriendlyMinionIds.length === 0) break;
-              const pickId = p.deadFriendlyMinionIds[Math.floor(Math.random() * p.deadFriendlyMinionIds.length)];
+              const pickId = p.deadFriendlyMinionIds[Math.floor(this.nextRandom() * p.deadFriendlyMinionIds.length)];
               this.summonMinionById(playerIdx, pickId);
             }
             break;
@@ -1760,7 +1806,7 @@
             }
             if (candidates.length > 0) {
               for (let i = 0; i < count; i++) {
-                const pick = candidates[Math.floor(Math.random() * candidates.length)];
+                const pick = candidates[Math.floor(this.nextRandom() * candidates.length)];
                 this.addCardToHand(playerIdx, pick.id, eff.costMod || 0);
               }
             }
@@ -1839,7 +1885,7 @@
             const maxV = eff.max || 4;
             const targets = this.collectEffectTargets(eff.target, ctx);
             for (const t of targets) {
-              const roll = minV + Math.floor(Math.random() * (maxV - minV + 1));
+              const roll = minV + Math.floor(this.nextRandom() * (maxV - minV + 1));
               const dmg = roll + spellBonus;
               if (t.kind === 'hero') {
                 this.dealDamageToHero(t.player, dmg, { ownerIdx: playerIdx });
@@ -1962,34 +2008,34 @@
         case 'random_enemy': {
           const pool = [{ kind: 'hero', player: enemyIdx, obj: e }];
           e.board.forEach(m => { if (m.hp > 0 && !m.mortallyWounded) pool.push({ kind: 'minion', player: enemyIdx, obj: m }); });
-          res.push(pool[Math.floor(Math.random() * pool.length)]);
+          res.push(pool[Math.floor(this.nextRandom() * pool.length)]);
           break;
         }
         case 'random_enemy_minion': {
           const pool = e.board.filter(m => m.hp > 0 && !m.mortallyWounded);
           if (pool.length > 0) {
-            res.push({ kind: 'minion', player: enemyIdx, obj: pool[Math.floor(Math.random() * pool.length)] });
+            res.push({ kind: 'minion', player: enemyIdx, obj: pool[Math.floor(this.nextRandom() * pool.length)] });
           }
           break;
         }
         case 'random_enemy_minion_atk_le_2': {
           const pool = e.board.filter(m => m.hp > 0 && !m.mortallyWounded && this.getMinionAttack(m) <= 2);
           if (pool.length > 0) {
-            res.push({ kind: 'minion', player: enemyIdx, obj: pool[Math.floor(Math.random() * pool.length)] });
+            res.push({ kind: 'minion', player: enemyIdx, obj: pool[Math.floor(this.nextRandom() * pool.length)] });
           }
           break;
         }
         case 'random_friendly_minion': {
           const pool = p.board.filter(m => m.hp > 0 && !m.mortallyWounded && (!ctx.deadMinionUid || m.uid !== ctx.deadMinionUid));
           if (pool.length > 0) {
-            res.push({ kind: 'minion', player: playerIdx, obj: pool[Math.floor(Math.random() * pool.length)] });
+            res.push({ kind: 'minion', player: playerIdx, obj: pool[Math.floor(this.nextRandom() * pool.length)] });
           }
           break;
         }
         case 'random_other_friendly_minion': {
           const pool = p.board.filter(m => m.hp > 0 && !m.mortallyWounded && (!ctx.sourceMinion || m.uid !== ctx.sourceMinion.uid));
           if (pool.length > 0) {
-            res.push({ kind: 'minion', player: playerIdx, obj: pool[Math.floor(Math.random() * pool.length)] });
+            res.push({ kind: 'minion', player: playerIdx, obj: pool[Math.floor(this.nextRandom() * pool.length)] });
           }
           break;
         }

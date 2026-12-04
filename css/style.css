@@ -2544,8 +2544,350 @@ html, body {
   line-height: 1.4;
 }
 
+/* ==================== 線上房間大廳、等候室與 60fps 進階體驗樣式 ==================== */
+.online-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #475569;
+  color: #cbd5e1;
+}
+
+.online-status-pill.connected {
+  border-color: #4ade80;
+  color: #bbf7d0;
+  background: rgba(20, 83, 45, 0.65);
+}
+
+.online-status-pill.in-room {
+  border-color: #38bdf8;
+  color: #e0f2fe;
+  background: rgba(30, 64, 175, 0.72);
+}
+
+.mode-switch-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: rgba(12, 8, 5, 0.68);
+  padding: 5px;
+  border-radius: 12px;
+  border: 1.5px solid #63452b;
+}
+
+.mode-tab {
+  background: transparent;
+  color: #cbbba6;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  padding: 9px 10px;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+
+.mode-tab:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.mode-tab.active {
+  background: linear-gradient(180deg, #9a5b13 0%, #5c3307 100%);
+  border-color: var(--gold-bright);
+  color: #fffbeb;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.mode-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.full-width-btn {
+  width: 100%;
+}
+
+.compact-big-btn {
+  padding: 10px 16px;
+  font-size: 15px;
+  width: 100%;
+}
+
+.online-form-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.online-form-row label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #e8d9c3;
+  min-width: 72px;
+}
+
+.online-split-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.online-action-card {
+  background: rgba(15, 10, 7, 0.68);
+  border: 1px solid #6b4c2f;
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.online-action-card h3 {
+  font-size: 13.5px;
+  color: var(--gold-bright);
+}
+
+.online-action-card .search-input {
+  min-width: 0;
+  width: 100%;
+}
+
+.code-input {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.open-rooms-section {
+  background: rgba(12, 8, 5, 0.65);
+  border: 1px solid #5c3f24;
+  border-radius: 12px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.open-rooms-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+
+.room-count-tag {
+  background: #1e3a8a;
+  color: #bae6fd;
+  border: 1px solid #60a5fa;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.open-rooms-list {
+  max-height: 112px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.empty-rooms-hint {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+  padding: 14px 6px;
+}
+
+.open-room-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(90deg, #2b1d13, #1d130c);
+  border: 1px solid #755331;
+  border-radius: 9px;
+  padding: 6px 10px;
+}
+
+.open-room-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.open-room-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #fef3c7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.open-room-meta {
+  font-size: 11px;
+  color: #93c5fd;
+  font-weight: 700;
+}
+
+/* 等候室彈窗 */
+.waiting-room-box {
+  background: linear-gradient(180deg, #322116 0%, #170f09 100%);
+  border: 3px solid var(--gold);
+  border-radius: 20px;
+  padding: 28px 34px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+  text-align: center;
+  max-width: 540px;
+  width: 92vw;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.waiting-room-box h2 {
+  color: var(--gold-bright);
+  font-size: 25px;
+}
+
+.waiting-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.room-code-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(10, 15, 28, 0.82);
+  border: 2px solid #60a5fa;
+  border-radius: 14px;
+  padding: 12px 18px;
+}
+
+.big-room-code {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: #fef08a;
+  text-shadow: 0 0 14px rgba(250, 204, 21, 0.6);
+}
+
+.waiting-vs-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 4px 0;
+}
+
+.waiting-player-slot {
+  flex: 1;
+  background: rgba(20, 13, 8, 0.8);
+  border: 1.5px solid #755331;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-height: 118px;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fef3c7;
+}
+
+.waiting-slot-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+}
+
+.waiting-vs-badge {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.waiting-spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid rgba(125, 211, 252, 0.25);
+  border-top-color: #38bdf8;
+  animation: spin Infinite 0.9s linear;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.room-live-badge {
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #7dd3fc;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+/* 法力消耗閃爍預覽與出牌飛入硬體加速動畫 */
+.mana-gem.preview-spend {
+  background: radial-gradient(circle, #fef08a, #38bdf8) !important;
+  border-color: #ffffff !important;
+  animation: manaPreviewPulse 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes manaPreviewPulse {
+  from { transform: rotate(45deg) scale(0.92); opacity: 0.65; }
+  to { transform: rotate(45deg) scale(1.15); opacity: 1; }
+}
+
+.hand-play-flight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 65;
+}
+
+.board-slot-insert {
+  width: 38px !important;
+  height: 100px !important;
+}
+
+.log-entry {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
 /* 規則彈窗 */
 .rules-box {
+
   max-width: 800px;
   max-height: 86vh;
   display: flex;
