@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>爐石傳奇：旅店對決 — 200 張精繪基礎卡牌版</title>
+  <title>爐石傳奇：旅店對決 — 400 張精繪卡牌完整版</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -13,11 +13,11 @@
       <div class="brand" id="btn-home-logo" title="返回旅店大廳">
         <span class="brand-crest" id="brand-crest-slot"></span>
         <span class="brand-title">爐石傳奇：旅店對決</span>
-        <span class="brand-badge">200 精繪卡牌</span>
+        <span class="brand-badge">400 精繪卡牌</span>
       </div>
       <nav class="top-actions">
         <button id="nav-lobby" class="nav-btn active">旅店大廳</button>
-        <button id="nav-collection" class="nav-btn">卡牌收藏與組牌 <span id="collection-count-pill">200</span></button>
+        <button id="nav-collection" class="nav-btn">卡牌收藏與組牌 <span id="collection-count-pill">400</span></button>
         <button id="btn-rules" class="nav-btn">遊玩機制說明</button>
         <button id="btn-sound" class="nav-btn icon-btn" title="切換音效"></button>
       </nav>
@@ -29,7 +29,7 @@
         <div class="lobby-header">
           <div class="lobby-ornament-line"></div>
           <h1>選擇你的傳奇英雄與套牌</h1>
-          <p>九大經典職業・200 張精繪基礎卡牌・物理抽牌與衝撞打擊特效</p>
+          <p>九大經典職業・400 張精繪卡牌・物理抽牌與衝撞打擊特效</p>
         </div>
 
         <div class="lobby-grid">
@@ -111,8 +111,17 @@
                 <option value="secret">秘密</option>
               </select>
 
-              <input type="text" id="filter-search" class="search-input" placeholder="搜尋卡名、效果、種族（如：嘲諷、野獸、連擊）..." />
-              <span id="collection-result-stat" class="result-stat">顯示 200 張</span>
+              <select id="filter-card-rarity" class="compact-select">
+                <option value="all">所有稀有度</option>
+                <option value="basic">基礎</option>
+                <option value="common">普通</option>
+                <option value="rare">精良</option>
+                <option value="epic">史詩</option>
+                <option value="legendary">傳說</option>
+              </select>
+
+              <input type="text" id="filter-search" class="search-input" placeholder="搜尋卡名、效果、種族（如：嘲諷、龍類、連擊）..." />
+              <span id="collection-result-stat" class="result-stat">顯示 400 張</span>
             </div>
           </div>
 

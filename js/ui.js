@@ -13,6 +13,15 @@
     secret: '秘密'
   };
 
+  const RARITY_LABELS = {
+    basic: '基礎',
+    common: '普通',
+    rare: '精良',
+    epic: '史詩',
+    legendary: '傳說',
+    token: '衍生'
+  };
+
   const state = {
     currentScreen: 'lobby',
     selectedLobbyClass: 'mage',
@@ -22,6 +31,7 @@
     colClassFilter: 'all',
     colManaFilter: 'all',
     colTypeFilter: 'all',
+    colRarityFilter: 'all',
     colSearch: '',
     builderClass: 'mage',
     builderName: '',
@@ -177,7 +187,8 @@
   function createCardElement(cardDef, opts) {
     const o = opts || {};
     const el = document.createElement('div');
-    el.className = `hs-card cls-${cardDef.class || 'neutral'} type-${cardDef.type || 'minion'}`;
+    const rarity = cardDef.rarity || 'basic';
+    el.className = `hs-card cls-${cardDef.class || 'neutral'} type-${cardDef.type || 'minion'} rar-${rarity}`;
     if (o.playable) el.classList.add('playable');
     if (o.comboGlow) el.classList.add('combo-glow');
     if (o.selected) el.classList.add('selected-card');
@@ -215,6 +226,7 @@
       <div class="card-type-tag">${TYPE_LABELS[cardDef.type] || '技能'}</div>
       <div class="card-art-frame">${global.ArtGen.renderCardArt(cardDef)}</div>
       <div class="card-banner-name">${cardDef.name}</div>
+      ${rarity !== 'token' ? `<div class="card-rarity-gem gem-${rarity}" title="${RARITY_LABELS[rarity] || '基礎'}"></div>` : ''}
       <div class="card-text-box"><span>${richText}</span></div>
       ${tribeLabel ? `<div class="card-tribe-ribbon">${tribeLabel}</div>` : ''}
       ${statsHtml}
@@ -247,9 +259,10 @@
       : (global.CardDB.HERO_CLASSES[cardDef.class] || { name: '中立' });
     const tribeStr = cardDef.tribe ? `・種族：${global.CardDB.TRIBE_NAMES[cardDef.tribe]}` : '';
 
+    const rarStr = RARITY_LABELS[cardDef.rarity || 'basic'] || '基礎';
     document.getElementById('inspect-title').textContent = `${cardDef.name} (${(cardDef.id || '').toUpperCase()})`;
     document.getElementById('inspect-meta').textContent =
-      `職業：${clsMeta.name}・類型：${TYPE_LABELS[cardDef.type] || '專屬'}${tribeStr}・${cardDef.collectible ? '基礎可收集卡牌' : '衍生專屬卡牌'}`;
+      `職業：${clsMeta.name}・類型：${TYPE_LABELS[cardDef.type] || '專屬'}${tribeStr}・稀有度：${rarStr}`;
 
     const kwBox = document.getElementById('inspect-keywords');
     kwBox.innerHTML = '';
@@ -469,6 +482,14 @@
       renderCollectionGrid();
     });
 
+    const raritySel = document.getElementById('filter-card-rarity');
+    if (raritySel) {
+      raritySel.addEventListener('change', (e) => {
+        state.colRarityFilter = e.target.value;
+        renderCollectionGrid();
+      });
+    }
+
     document.getElementById('filter-search').addEventListener('input', (e) => {
       state.colSearch = e.target.value.trim().toLowerCase();
       renderCollectionGrid();
@@ -538,7 +559,7 @@
     tabsBox.innerHTML = '';
 
     const tabs = [
-      { id: 'all', label: `全部基礎 (${global.CardDB.COLLECTIBLE_CARDS.length})` }
+      { id: 'all', label: `全部卡牌 (${global.CardDB.COLLECTIBLE_CARDS.length})` }
     ];
     Object.values(global.CardDB.HERO_CLASSES).forEach(cls => {
       const cnt = global.CardDB.COLLECTIBLE_CARDS.filter(c => c.class === cls.id).length;
@@ -584,6 +605,7 @@
         }
       }
       if (state.colTypeFilter !== 'all' && c.type !== state.colTypeFilter) return false;
+      if (state.colRarityFilter !== 'all' && (c.rarity || 'basic') !== state.colRarityFilter) return false;
 
       if (state.colSearch) {
         const tribeName = c.tribe ? global.CardDB.TRIBE_NAMES[c.tribe] : '';
@@ -784,8 +806,10 @@
 
     document.getElementById('btn-end-turn').addEventListener('click', () => {
       const g = state.engine;
-      if (!g || g.phase !== 'playing' || g.activePlayer !== 0 || state.isAnimatingAction) return;
+      if (!g || g.phase !== 'playing' || g.activePlayer !== 0) return;
+      state.isAnimatingAction = false;
       cancelInteraction();
+      hideHoverPreview();
       global.AudioFX.play('click');
       const preSnap = snapshotBoardElements();
       g.endTurn();
@@ -1042,27 +1066,31 @@
     const def = hc ? global.CardDB.getCard(hc.cardId) : null;
 
     state.isAnimatingAction = true;
+    try {
+      // 若為指向性法術／傷害戰吼，先發射元素彈道光球至目標！
+      if (def && options && options.targetRef && (def.type === 'spell' || def.effects?.battlecry || def.effects?.combo)) {
+        const fromRef = g.heroRef(playerIdx);
+        await animateSpellProjectile(fromRef, options.targetRef, pickSpellElement(def));
+        if (session !== state.matchSessionId) return;
+      } else if (def && def.type === 'spell' && isAoeSpell(def)) {
+        animateAoeWave(playerIdx);
+        await waitMs(220);
+        if (session !== state.matchSessionId) return;
+      }
 
-    // 若為指向性法術／傷害戰吼，先發射元素彈道光球至目標！
-    if (def && options && options.targetRef && (def.type === 'spell' || def.effects?.battlecry || def.effects?.combo)) {
-      const fromRef = g.heroRef(playerIdx);
-      await animateSpellProjectile(fromRef, options.targetRef, pickSpellElement(def));
-      if (session !== state.matchSessionId) { state.isAnimatingAction = false; return; }
-    } else if (def && def.type === 'spell' && isAoeSpell(def)) {
-      animateAoeWave(playerIdx);
-      await waitMs(220);
-      if (session !== state.matchSessionId) { state.isAnimatingAction = false; return; }
+      const preSnap = snapshotBoardElements();
+      const res = g.playCard(playerIdx, handUid, options);
+      if (!res.ok && playerIdx === 0) {
+        global.AudioFX.play('error');
+        showBannerToast(res.reason, 1200);
+      }
+      drainAndAnimateEvents(preSnap);
+    } finally {
+      state.isAnimatingAction = false;
+      if (session === state.matchSessionId) {
+        renderBattlefield();
+      }
     }
-
-    const preSnap = snapshotBoardElements();
-    const res = g.playCard(playerIdx, handUid, options);
-    if (!res.ok && playerIdx === 0) {
-      global.AudioFX.play('error');
-      showBannerToast(res.reason, 1200);
-    }
-    drainAndAnimateEvents(preSnap);
-    renderBattlefield();
-    state.isAnimatingAction = false;
   }
 
   async function handleCharacterTargetOrSelect(ref) {
@@ -1085,13 +1113,16 @@
           });
         } else if (inter.mode === 'hero_power_target') {
           state.isAnimatingAction = true;
-          const elem = g.players[0].classId === 'priest' ? 'holy' : 'fire';
-          await animateSpellProjectile(g.heroRef(0), matched, elem);
-          const preSnap = snapshotBoardElements();
-          g.useHeroPower(0, matched);
-          drainAndAnimateEvents(preSnap);
-          renderBattlefield();
-          state.isAnimatingAction = false;
+          try {
+            const elem = g.players[0].classId === 'priest' ? 'holy' : 'fire';
+            await animateSpellProjectile(g.heroRef(0), matched, elem);
+            const preSnap = snapshotBoardElements();
+            g.useHeroPower(0, matched);
+            drainAndAnimateEvents(preSnap);
+          } finally {
+            state.isAnimatingAction = false;
+            renderBattlefield();
+          }
         } else if (inter.mode === 'attack_target') {
           await executeAnimatedAttack(inter.attackerRef, matched);
         }
@@ -1258,6 +1289,7 @@
       drainAndAnimateEvents(preSnap);
     }
 
+    state.isAnimatingAction = false;
     if (session === state.matchSessionId) {
       renderBattlefield();
       // 給受擊存活目標加上閃白震退效果
@@ -1268,7 +1300,6 @@
         postDefEl.classList.add('hit-flash-recoil');
       }
     }
-    state.isAnimatingAction = false;
   }
 
   function spawnImpactBurst(x, y) {
@@ -1456,7 +1487,11 @@
   }
 
   function isAoeSpell(def) {
-    return ['c005', 'c008', 'c014', 'c015', 'c049', 'c053', 'c057', 'c068', 'c079', 'c081', 'c093', 'c096', 'c107', 'c112', 'c120'].includes(def.id);
+    return [
+      'c005', 'c008', 'c014', 'c015', 'c049', 'c053', 'c057', 'c068', 'c079', 'c081',
+      'c093', 'c096', 'c107', 'c112', 'c120', 'c211', 'c225', 'c253', 'c265', 'c266',
+      'c268', 'c283', 'c296', 'c303', 'c304', 't_dream_awakens'
+    ].includes(def.id);
   }
 
   async function animateSpellProjectile(fromRef, toRef, elemType) {
@@ -1643,10 +1678,18 @@
       const effCost = g.getEffectiveCardCost(0, hc);
       const canPlay = isMyTurn && g.canPlayCard(0, hc.uid).ok;
       const hasCombo = p0.cardsPlayedThisTurn > 0 && def.effects && def.effects.combo;
+      const holdingDragon = p0.hand.some(x => {
+        if (x.uid === hc.uid) return false;
+        const d = global.CardDB.getCard(x.cardId);
+        return d && d.tribe === 'dragon';
+      });
       const condGlow = canPlay && (
         hasCombo ||
-        (def.id === 'c037' && p0.board.some(m => m.tribe === 'beast')) ||
-        (def.id === 'c140' && !!p0.weapon) ||
+        (['c259', 'c343', 'c350', 'c363', 'c375'].includes(def.id) && holdingDragon) ||
+        (['c332', 'c351'].includes(def.id) && p0.board.some(m => m.tribe === 'mech')) ||
+        (['c037', 'c316'].includes(def.id) && p0.board.some(m => m.tribe === 'beast')) ||
+        (['c140', 'c217', 'c344'].includes(def.id) && !!p0.weapon) ||
+        (['c223', 'c309'].includes(def.id) && p0.hp <= 15) ||
         (def.id === 'c167' && p1.board.length >= 4)
       );
 
@@ -1678,7 +1721,7 @@
     });
 
     const endBtn = document.getElementById('btn-end-turn');
-    endBtn.disabled = !isMyTurn || state.isAnimatingAction;
+    endBtn.disabled = !isMyTurn;
     if (!isMyTurn) {
       endBtn.textContent = '對手回合';
       endBtn.classList.remove('all-done');

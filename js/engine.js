@@ -37,6 +37,7 @@
       this.turnNumber = 0;
       this.activePlayer = 0;
       this.firstPlayer = 0;
+      this.minionsDiedThisTurn = 0;
 
       const p0Class = (config && config.playerClass) || 'mage';
       const p1Class = (config && config.aiClass) || 'warrior';
@@ -103,6 +104,8 @@
         board: [],
         secrets: [],
         graveyard: [],
+        deadFriendlyMinionIds: [],
+        spellsCastThisGame: 0,
         fatigue: 0,
         heroPowerUsed: false,
         heroAttacksThisTurn: 0,
@@ -199,6 +202,7 @@
       p.heroAttacksThisTurn = 0;
       p.cardsPlayedThisTurn = 0;
       p.tempAtk = 0;
+      this.minionsDiedThisTurn = 0;
 
       p.board.forEach(m => {
         m.summonedThisTurn = false;
@@ -353,12 +357,39 @@
     getEffectiveCardCost(playerIdx, handCard) {
       const def = global.CardDB.getCard(handCard.cardId);
       if (!def) return 0;
+      const p = this.players[playerIdx];
+      const e = this.players[1 - playerIdx];
       let cost = def.cost + (handCard.costMod || 0);
+
+      // 動態自身減費機制（海巨人、山嶺巨人、熔核巨人、祕法巨人、恐怖海盜、火山幼龍等）
+      if (def.dynamicCost === 'sea_giant') {
+        cost -= (p.board.length + e.board.length);
+      } else if (def.dynamicCost === 'mountain_giant') {
+        cost -= Math.max(0, p.hand.filter(x => x.uid !== handCard.uid).length);
+      } else if (def.dynamicCost === 'molten_giant') {
+        cost -= Math.max(0, p.maxHp - p.hp);
+      } else if (def.dynamicCost === 'arcane_giant') {
+        cost -= (p.spellsCastThisGame || 0);
+      } else if (def.dynamicCost === 'dread_corsair') {
+        cost -= (p.weapon ? p.weapon.atk : 0);
+      } else if (def.dynamicCost === 'died_this_turn') {
+        cost -= (this.minionsDiedThisTurn || 0);
+      }
+
       if (def.type === 'spell' || def.type === 'secret') {
-        const p = this.players[playerIdx];
         for (const m of p.board) {
           if (!m.silenced && m.effects && m.effects.aura && m.effects.aura.scope === 'spells_cost') {
             cost += (m.effects.aura.costDelta || 0);
+          }
+        }
+      } else if (def.type === 'minion') {
+        for (const m of p.board) {
+          if (!m.silenced && m.effects && m.effects.aura) {
+            if (m.effects.aura.scope === 'minions_cost') {
+              cost += (m.effects.aura.costDelta || 0);
+            } else if (m.effects.aura.scope === 'mechs_cost' && def.tribe === 'mech') {
+              cost += (m.effects.aura.costDelta || 0);
+            }
           }
         }
       }
@@ -423,6 +454,27 @@
           } else if (aura.scope === 'friendly_pirates') {
             board.forEach((dst, j) => {
               if (i !== j && dst.tribe === 'pirate') {
+                newAuraAtk[j] += aAtk;
+                newAuraHp[j] += aHp;
+              }
+            });
+          } else if (aura.scope === 'friendly_demons') {
+            board.forEach((dst, j) => {
+              if (i !== j && dst.tribe === 'demon') {
+                newAuraAtk[j] += aAtk;
+                newAuraHp[j] += aHp;
+              }
+            });
+          } else if (aura.scope === 'friendly_mechs') {
+            board.forEach((dst, j) => {
+              if (i !== j && dst.tribe === 'mech') {
+                newAuraAtk[j] += aAtk;
+                newAuraHp[j] += aHp;
+              }
+            });
+          } else if (aura.scope === 'friendly_totems') {
+            board.forEach((dst, j) => {
+              if (i !== j && dst.tribe === 'totem') {
                 newAuraAtk[j] += aAtk;
                 newAuraHp[j] += aHp;
               }
@@ -566,6 +618,31 @@
         case 'friendly_beast':
           allFriendlyMinions.forEach(m => {
             if (m.tribe === 'beast') targets.push(this.minionRef(m));
+          });
+          break;
+        case 'friendly_demon':
+          allFriendlyMinions.forEach(m => {
+            if (m.tribe === 'demon') targets.push(this.minionRef(m));
+          });
+          break;
+        case 'friendly_mech':
+          allFriendlyMinions.forEach(m => {
+            if (m.tribe === 'mech') targets.push(this.minionRef(m));
+          });
+          break;
+        case 'damaged_minion':
+          allMinions.forEach(m => {
+            if (m.hp < this.getMinionMaxHp(m)) targets.push(this.minionRef(m));
+          });
+          break;
+        case 'damaged_friendly_minion':
+          allFriendlyMinions.forEach(m => {
+            if (m.hp < this.getMinionMaxHp(m)) targets.push(this.minionRef(m));
+          });
+          break;
+        case 'enemy_minion_atk_le_2':
+          allEnemyMinions.forEach(m => {
+            if (this.getMinionAttack(m) <= 2) targets.push(this.minionRef(m));
           });
           break;
       }
@@ -763,6 +840,11 @@
         if (minion.tribe === 'murloc') {
           this.triggerBoardEvent('murloc_summoned', { playerIdx, summonedMinion: minion });
         }
+
+        // 檢查敵方「當對手打出手下時」秘密（鏡像體、狙擊、懺悔）
+        if (minion.hp > 0 && !minion.mortallyWounded) {
+          this.checkAndTriggerSecrets(1 - playerIdx, 'enemy_plays_minion', { playedMinion: minion });
+        }
       } else if (def.type === 'weapon') {
         this.log(`${p.heroName} 裝備了武器「${def.name}」。`, playerIdx);
         this.equipWeapon(playerIdx, def);
@@ -774,11 +856,13 @@
           });
         }
       } else if (def.type === 'secret') {
+        p.spellsCastThisGame += 1;
         p.secrets.push({ uid: this.nextUid('sec'), cardId: def.id });
         this.log(`${p.heroName} 掛載了一個秘密！`, playerIdx);
         this.emit('secret_played', { player: playerIdx, classId: def.class });
         this.triggerBoardEvent('spell_cast_friendly', { playerIdx, spellDef: def });
       } else if (def.type === 'spell') {
+        p.spellsCastThisGame += 1;
         this.log(`${p.heroName} 施放了法術「${def.name}」。`, playerIdx);
 
         // 先觸發「每當你施放一個法術」（法力龍鰻、紫羅蘭教師）
@@ -1499,6 +1583,21 @@
             let passed = false;
             if (eff.cond === 'has_beast') {
               passed = p.board.some(m => m.hp > 0 && m.tribe === 'beast');
+            } else if (eff.cond === 'has_mech') {
+              passed = p.board.some(m => m.hp > 0 && m.tribe === 'mech');
+            } else if (eff.cond === 'has_demon') {
+              passed = p.board.some(m => m.hp > 0 && m.tribe === 'demon');
+            } else if (eff.cond === 'has_totem') {
+              passed = p.board.some(m => m.hp > 0 && m.tribe === 'totem');
+            } else if (eff.cond === 'has_pirate') {
+              passed = p.board.some(m => m.hp > 0 && m.tribe === 'pirate');
+            } else if (eff.cond === 'holding_dragon') {
+              passed = p.hand.some(hc => {
+                const d = global.CardDB.getCard(hc.cardId);
+                return d && d.tribe === 'dragon';
+              });
+            } else if (eff.cond === 'hero_hp_le_15') {
+              passed = p.hp <= 15;
             } else if (eff.cond === 'has_weapon') {
               passed = !!p.weapon;
             } else if (eff.cond === 'enemy_minions_ge_4') {
@@ -1506,6 +1605,259 @@
             }
             const branch = passed ? eff.then : eff.else;
             if (branch) this.resolveEffects(branch, ctx);
+            break;
+          }
+
+          case 'brawl': {
+            const allAlive = p.board.filter(m => m.hp > 0 && !m.mortallyWounded)
+              .concat(e.board.filter(m => m.hp > 0 && !m.mortallyWounded));
+            if (allAlive.length >= 2) {
+              const winner = allAlive[Math.floor(Math.random() * allAlive.length)];
+              allAlive.forEach(m => {
+                if (m.uid !== winner.uid) m.mortallyWounded = true;
+              });
+            }
+            break;
+          }
+
+          case 'shadowflame': {
+            const main = this.resolveTargetRef(ctx.targetRef);
+            if (main && main.kind === 'minion' && main.obj.owner === playerIdx) {
+              const power = this.getMinionAttack(main.obj) + spellBonus;
+              main.obj.mortallyWounded = true;
+              for (const em of e.board.slice()) {
+                this.dealDamageToMinion(em, power, { ownerIdx: playerIdx });
+              }
+            }
+            break;
+          }
+
+          case 'lightbomb': {
+            const allM = p.board.slice().concat(e.board.slice());
+            for (const m of allM) {
+              if (m.hp > 0 && !m.mortallyWounded) {
+                const dmg = this.getMinionAttack(m) + spellBonus;
+                this.dealDamageToMinion(m, dmg, { ownerIdx: playerIdx });
+              }
+            }
+            break;
+          }
+
+          case 'swap_atk_hp': {
+            const main = this.resolveTargetRef(ctx.targetRef);
+            if (main && main.kind === 'minion') {
+              const m = main.obj;
+              const curAtk = this.getMinionAttack(m);
+              const curHp = m.hp;
+              m.baseAtk = curHp;
+              m.buffAtk = 0;
+              m.tempAtk = 0;
+              m.baseHp = curAtk;
+              m.maxHp = curAtk;
+              m.hp = curAtk;
+              if (m.hp <= 0) m.mortallyWounded = true;
+              this.emit('stat_change', { minionUid: m.uid });
+            }
+            break;
+          }
+
+          case 'faceless_copy': {
+            const main = this.resolveTargetRef(ctx.targetRef);
+            if (ctx.sourceMinion && main && main.kind === 'minion' && main.obj.uid !== ctx.sourceMinion.uid) {
+              const src = main.obj;
+              const dst = ctx.sourceMinion;
+              dst.cardId = src.cardId;
+              dst.name = src.name;
+              dst.tribe = src.tribe;
+              dst.artTheme = src.artTheme;
+              dst.baseAtk = src.baseAtk;
+              dst.buffAtk = src.buffAtk;
+              dst.tempAtk = src.tempAtk;
+              dst.baseHp = src.baseHp;
+              dst.maxHp = src.maxHp;
+              dst.hp = src.hp;
+              dst.keywords = src.keywords.slice();
+              dst.spellDamage = src.spellDamage;
+              dst.text = src.text;
+              dst.effects = cloneEffects(src.effects);
+              dst.silenced = src.silenced;
+              dst.frozen = src.frozen;
+              this.emit('transform', { oldUid: dst.uid, newMinionUid: dst.uid, cardId: dst.cardId });
+            }
+            break;
+          }
+
+          case 'copy_minion': {
+            const targetList = this.collectEffectTargets(eff.target || 'selected', ctx);
+            for (const t of targetList) {
+              if (t.kind === 'minion' && p.board.length < MAX_BOARD) {
+                const src = t.obj;
+                const def = global.CardDB.getCard(src.cardId) || src;
+                const copy = this.createMinionInstance(playerIdx, def);
+                copy.baseAtk = src.baseAtk;
+                copy.buffAtk = src.buffAtk;
+                copy.maxHp = src.maxHp;
+                copy.hp = src.hp;
+                copy.keywords = src.keywords.slice();
+                copy.spellDamage = src.spellDamage;
+                copy.effects = cloneEffects(src.effects);
+                copy.silenced = src.silenced;
+                p.board.push(copy);
+                this.emit('summon_minion', { player: playerIdx, minionUid: copy.uid, cardId: copy.cardId });
+              }
+            }
+            break;
+          }
+
+          case 'resurrect_friendly': {
+            const count = eff.count || 1;
+            for (let i = 0; i < count; i++) {
+              if (p.board.length >= MAX_BOARD || p.deadFriendlyMinionIds.length === 0) break;
+              const pickId = p.deadFriendlyMinionIds[Math.floor(Math.random() * p.deadFriendlyMinionIds.length)];
+              this.summonMinionById(playerIdx, pickId);
+            }
+            break;
+          }
+
+          case 'reduce_hand_cost': {
+            const delta = typeof eff.delta === 'number' ? eff.delta : -1;
+            const filterType = eff.cardType || 'all';
+            p.hand.forEach(hc => {
+              const d = global.CardDB.getCard(hc.cardId);
+              if (d && (filterType === 'all' || d.type === filterType)) {
+                hc.costMod = (hc.costMod || 0) + delta;
+              }
+            });
+            break;
+          }
+
+          case 'add_card': {
+            const count = eff.count || 1;
+            for (let i = 0; i < count; i++) {
+              this.addCardToHand(playerIdx, eff.cardId, eff.costMod || 0);
+            }
+            break;
+          }
+
+          case 'add_random_card': {
+            const count = eff.count || 1;
+            const allCol = global.CardDB.COLLECTIBLE_CARDS;
+            let candidates = [];
+            if (eff.pool === 'mage_spell') {
+              candidates = allCol.filter(c => c.class === 'mage' && c.type === 'spell');
+            } else if (eff.pool === 'enemy_class_card') {
+              candidates = allCol.filter(c => c.class === e.classId);
+            } else if (eff.pool === 'enemy_class_spell') {
+              candidates = allCol.filter(c => c.class === e.classId && c.type === 'spell');
+            } else if (eff.pool === 'beast' || eff.pool === 'demon' || eff.pool === 'mech' || eff.pool === 'dragon' || eff.pool === 'murloc' || eff.pool === 'pirate') {
+              candidates = allCol.filter(c => c.tribe === eff.pool);
+            } else if (eff.pool === 'legendary') {
+              candidates = allCol.filter(c => c.rarity === 'legendary');
+            } else if (eff.pool === 'dream_card') {
+              candidates = global.CardDB.TOKEN_CARDS.filter(c => c.id.startsWith('t_dream_'));
+            } else {
+              candidates = allCol;
+            }
+            if (candidates.length > 0) {
+              for (let i = 0; i < count; i++) {
+                const pick = candidates[Math.floor(Math.random() * candidates.length)];
+                this.addCardToHand(playerIdx, pick.id, eff.costMod || 0);
+              }
+            }
+            break;
+          }
+
+          case 'edwin_scale': {
+            if (ctx.sourceMinion) {
+              const prior = Math.max(0, p.cardsPlayedThisTurn - 1);
+              if (prior > 0) {
+                this.buffMinion(ctx.sourceMinion, prior * 2, prior * 2, [], false);
+              }
+            }
+            break;
+          }
+
+          case 'blood_knight': {
+            if (ctx.sourceMinion) {
+              let shields = 0;
+              const both = p.board.concat(e.board);
+              both.forEach(m => {
+                if (m.uid !== ctx.sourceMinion.uid && this.hasKeyword(m, 'divineShield')) {
+                  m.keywords = m.keywords.filter(k => k !== 'divineShield');
+                  this.emit('shield_break', { targetRef: this.minionRef(m) });
+                  shields += 1;
+                }
+              });
+              if (shields > 0) {
+                this.buffMinion(ctx.sourceMinion, shields * 3, shields * 3, [], false);
+              }
+            }
+            break;
+          }
+
+          case 'harrison': {
+            if (e.weapon) {
+              const cardsToDraw = e.weapon.durability;
+              this.destroyWeapon(enemyIdx);
+              for (let i = 0; i < cardsToDraw; i++) this.drawCard(playerIdx);
+            }
+            break;
+          }
+
+          case 'discard_all': {
+            while (p.hand.length > 0) {
+              const rem = p.hand.pop();
+              p.graveyard.push(rem.cardId);
+              this.emit('discard', { player: playerIdx, cardId: rem.cardId });
+            }
+            break;
+          }
+
+          case 'unlock_overload': {
+            if (p.overloadCurrent > 0) {
+              p.mana = Math.min(MAX_MANA, p.mana + p.overloadCurrent);
+              p.overloadCurrent = 0;
+            }
+            p.overloadNext = 0;
+            break;
+          }
+
+          case 'grant_resummon_dr': {
+            const main = this.resolveTargetRef(ctx.targetRef);
+            if (main && main.kind === 'minion') {
+              const m = main.obj;
+              if (!m.effects) m.effects = {};
+              if (!Array.isArray(m.effects.deathrattle)) m.effects.deathrattle = [];
+              m.effects.deathrattle.push({ op: 'summon', cardId: m.cardId, count: 1 });
+              this.emit('buff_minion', { minionUid: m.uid, atk: 0, hp: 0 });
+            }
+            break;
+          }
+
+          case 'random_range_damage': {
+            const minV = eff.min || 1;
+            const maxV = eff.max || 4;
+            const targets = this.collectEffectTargets(eff.target, ctx);
+            for (const t of targets) {
+              const roll = minV + Math.floor(Math.random() * (maxV - minV + 1));
+              const dmg = roll + spellBonus;
+              if (t.kind === 'hero') {
+                this.dealDamageToHero(t.player, dmg, { ownerIdx: playerIdx });
+              } else if (t.kind === 'minion') {
+                this.dealDamageToMinion(t.obj, dmg, { ownerIdx: playerIdx });
+              }
+            }
+            break;
+          }
+
+          case 'equalize_all_atk_1': {
+            e.board.forEach(m => {
+              if (m.hp > 0) {
+                m.baseAtk = 1;
+                m.buffAtk = 0;
+                m.tempAtk = 0;
+              }
+            });
             break;
           }
         }
@@ -1534,6 +1886,25 @@
         case 'attacker': {
           const r = this.resolveTargetRef(ctx.attackerRef);
           if (r) res.push(r);
+          break;
+        }
+        case 'played_minion': {
+          if (ctx.playedMinion && ctx.playedMinion.hp > 0 && !ctx.playedMinion.mortallyWounded) {
+            res.push({ kind: 'minion', player: ctx.playedMinion.owner, obj: ctx.playedMinion });
+          }
+          break;
+        }
+        case 'all_other_minions': {
+          p.board.slice().forEach(m => {
+            if (m.hp > 0 && (!ctx.sourceMinion || m.uid !== ctx.sourceMinion.uid)) {
+              res.push({ kind: 'minion', player: playerIdx, obj: m });
+            }
+          });
+          e.board.slice().forEach(m => {
+            if (m.hp > 0 && (!ctx.sourceMinion || m.uid !== ctx.sourceMinion.uid)) {
+              res.push({ kind: 'minion', player: enemyIdx, obj: m });
+            }
+          });
           break;
         }
         case 'friendly_hero':
@@ -1946,6 +2317,7 @@
             this.resolveEffects([eff], {
               playerIdx: secretOwnerIdx,
               attackerRef: ctx.attackerRef,
+              playedMinion: ctx.playedMinion,
               deadMinionUid: ctx.deadMinionUid,
               isSpell: true
             });
@@ -1983,6 +2355,10 @@
           const idx = owner.board.findIndex(x => x.uid === dead.uid);
           if (idx >= 0) owner.board.splice(idx, 1);
           owner.graveyard.push(dead.cardId);
+          if (global.CardDB.getCard(dead.cardId)) {
+            owner.deadFriendlyMinionIds.push(dead.cardId);
+          }
+          this.minionsDiedThisTurn += 1;
           this.emit('minion_died', { minionUid: dead.uid, cardId: dead.cardId, player: dead.owner });
         }
 

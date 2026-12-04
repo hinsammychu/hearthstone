@@ -426,6 +426,59 @@
     {
       id: 't_squire', name: '王城侍從', cost: 1, class: 'neutral', type: 'minion',
       attack: 2, health: 2, keywords: [], text: '', artTheme: 'knight'
+    },
+    {
+      id: 't_ashbringer', name: '灰燼使者', cost: 5, class: 'paladin', type: 'weapon',
+      attack: 5, health: 3, keywords: [], text: '', artTheme: 'ashbringer'
+    },
+    {
+      id: 't_boom_bot', name: '砰砰機器人', cost: 1, class: 'neutral', type: 'minion',
+      tribe: 'mech', attack: 1, health: 1, keywords: [],
+      text: '死亡之聲：隨機對一個敵人造成 1 至 4 點傷害。', artTheme: 'boombots',
+      effects: { deathrattle: [{ op: 'random_range_damage', target: 'random_enemy', min: 1, max: 4 }] }
+    },
+    {
+      id: 't_spectral_spider', name: '鬼靈蜘蛛', cost: 1, class: 'neutral', type: 'minion',
+      attack: 1, health: 1, keywords: [], text: '', artTheme: 'spider'
+    },
+    {
+      id: 't_nerubian', name: '蛛魔戰士', cost: 3, class: 'neutral', type: 'minion',
+      tribe: 'undead', attack: 4, health: 4, keywords: [], text: '', artTheme: 'undead'
+    },
+    {
+      id: 't_slime', name: '腐臭軟泥', cost: 1, class: 'neutral', type: 'minion',
+      attack: 1, health: 2, keywords: ['taunt'], text: '嘲諷', artTheme: 'ooze'
+    },
+    {
+      id: 't_sapling', name: '活體樹苗', cost: 1, class: 'druid', type: 'minion',
+      attack: 1, health: 1, keywords: [], text: '', artTheme: 'treant'
+    },
+    {
+      id: 't_baine', name: '貝恩・血蹄', cost: 4, class: 'neutral', type: 'minion',
+      attack: 4, health: 5, keywords: [], text: '', artTheme: 'orc_warrior'
+    },
+    {
+      id: 't_trap_bear', name: '護主灰熊', cost: 3, class: 'hunter', type: 'minion',
+      tribe: 'beast', attack: 3, health: 3, keywords: ['taunt'], text: '嘲諷', artTheme: 'bear'
+    },
+    {
+      id: 't_dream_drake', name: '翡翠夢境幼龍', cost: 4, class: 'druid', type: 'minion',
+      tribe: 'dragon', attack: 7, health: 6, keywords: [], text: '', artTheme: 'ysera'
+    },
+    {
+      id: 't_dream_sister', name: '歡笑的林精姊妹', cost: 3, class: 'druid', type: 'minion',
+      attack: 3, health: 5, keywords: ['elusive'], text: '魔免', artTheme: 'dryad'
+    },
+    {
+      id: 't_dream_awakens', name: '夢境甦醒', cost: 2, class: 'druid', type: 'spell',
+      text: '對所有敵人造成 $5 點傷害。', artTheme: 'ysera',
+      effects: { spell: [{ op: 'damage', target: 'all_enemies', amount: 5 }] }
+    },
+    {
+      id: 't_dream_nightmare', name: '翡翠祝福', cost: 0, class: 'druid', type: 'spell',
+      targetType: 'any_minion',
+      text: '賦予一個手下 +4/+4。', artTheme: 'ysera',
+      effects: { spell: [{ op: 'buff', target: 'selected', atk: 4, hp: 4 }] }
     }
   ];
 
@@ -1764,10 +1817,1489 @@
       }
     },
     {
-      id: 'c200', name: '紅龍女王雅立史卓', cost: 9, class: 'neutral', type: 'minion',
+      id: 'c200', name: '紅龍女王雅立史卓', cost: 9, class: 'neutral', type: 'minion', rarity: 'legendary',
       tribe: 'dragon', attack: 8, health: 8, keywords: [], targetType: 'any_hero',
       text: '戰吼：將一名英雄的剩餘生命值設為 15。', artTheme: 'alexstrasza',
       effects: { battlecry: [{ op: 'set_hero_hp', target: 'selected', hp: 15 }] }
+    },
+
+    // ========================================================================
+    // 擴充卡池：第 201 - 400 張獨特卡牌 (九大職業各再增 14 張 + 中立 74 張 = 400 張)
+    // ========================================================================
+
+    // ==================== 法師擴充 MAGE II (c201 - c214) ====================
+    {
+      id: 'c201', name: '冰槍術', cost: 1, class: 'mage', type: 'spell', rarity: 'common',
+      targetType: 'any_character',
+      text: '冰凍一個角色。若該角色已被冰凍，改為造成 $4 點傷害。', artTheme: 'frost',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'selected', amount: 2 },
+          { op: 'freeze', target: 'selected' }
+        ]
+      }
+    },
+    {
+      id: 'c202', name: '遠古雕紋', cost: 2, class: 'mage', type: 'spell', rarity: 'epic',
+      text: '隨機將一張法師法術牌置入你的手牌，其消耗減少 (2) 點。', artTheme: 'portal',
+      effects: { spell: [{ op: 'add_random_card', pool: 'mage_spell', count: 1, costMod: -2 }] }
+    },
+    {
+      id: 'c203', name: '碎雪機器人', cost: 2, class: 'mage', type: 'minion', rarity: 'common',
+      tribe: 'mech', attack: 2, health: 3, keywords: [],
+      text: '冰凍任何受到此手下傷害的角色。', artTheme: 'annoyotron',
+      effects: { freezeOnDamage: true }
+    },
+    {
+      id: 'c204', name: '不穩定的傳送門', cost: 2, class: 'mage', type: 'spell', rarity: 'rare',
+      text: '隨機將一張手下牌置入你的手牌，其消耗減少 (3) 點。', artTheme: 'portal',
+      effects: { spell: [{ op: 'add_random_card', pool: 'all', count: 1, costMod: -3 }] }
+    },
+    {
+      id: 'c205', name: '烈焰轟擊', cost: 2, class: 'mage', type: 'spell', rarity: 'common',
+      text: '隨機對一個敵方手下造成 $4 點傷害。', artTheme: 'lava_burst',
+      effects: { spell: [{ op: 'damage', target: 'random_enemy_minion', amount: 4 }] }
+    },
+    {
+      id: 'c206', name: '鏡像體', cost: 3, class: 'mage', type: 'secret', rarity: 'common',
+      text: '秘密：當你的對手打出一個手下時，召喚一個該手下的複製體。', artTheme: 'secret_mage',
+      effects: {
+        secret: { trigger: 'enemy_plays_minion', effects: [{ op: 'copy_minion', target: 'played_minion' }] }
+      }
+    },
+    {
+      id: 'c207', name: '肯瑞托大魔導', cost: 3, class: 'mage', type: 'minion', rarity: 'rare',
+      attack: 4, health: 3, keywords: [],
+      text: '戰吼：使你手牌中所有法術本局消耗減少 (1) 點。', artTheme: 'mage_scholar',
+      effects: { battlecry: [{ op: 'reduce_hand_cost', cardType: 'spell', delta: -1 }] }
+    },
+    {
+      id: 'c208', name: '狂熱火妖', cost: 3, class: 'mage', type: 'minion', rarity: 'rare',
+      attack: 2, health: 4, keywords: [],
+      text: '每當你施放一個法術，造成 2 點傷害，隨機分配給所有敵人。', artTheme: 'phoenix',
+      effects: {
+        trigger: { event: 'spell_cast_friendly', effects: [{ op: 'missiles', target: 'all_enemies', count: 2 }] }
+      }
+    },
+    {
+      id: 'c209', name: '虛靈巫師', cost: 5, class: 'mage', type: 'minion', rarity: 'common',
+      attack: 6, health: 3, keywords: [],
+      text: '戰吼：隨機將一張法師法術牌置入你的手牌。', artTheme: 'wizard_staff',
+      effects: { battlecry: [{ op: 'add_random_card', pool: 'mage_spell', count: 1 }] }
+    },
+    {
+      id: 'c210', name: '祕法寶典', cost: 5, class: 'mage', type: 'spell', rarity: 'epic',
+      text: '隨機將 3 張法師法術牌置入你的手牌。', artTheme: 'tome',
+      effects: { spell: [{ op: 'add_random_card', pool: 'mage_spell', count: 3 }] }
+    },
+    {
+      id: 'c211', name: '暴風雪', cost: 6, class: 'mage', type: 'spell', rarity: 'rare',
+      text: '對所有敵方手下造成 $2 點傷害，並使其冰凍。', artTheme: 'frost_nova',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'all_enemy_minions', amount: 2 },
+          { op: 'freeze', target: 'all_enemy_minions' }
+        ]
+      }
+    },
+    {
+      id: 'c212', name: '肯瑞托領袖羅寧', cost: 8, class: 'mage', type: 'minion', rarity: 'legendary',
+      attack: 7, health: 7, keywords: [],
+      text: '死亡之聲：將 3 張「祕法飛彈」置入你的手牌。', artTheme: 'wizard_staff',
+      effects: { deathrattle: [{ op: 'add_card', cardId: 'c001', count: 3 }] }
+    },
+    {
+      id: 'c213', name: '大法師安東尼達斯', cost: 7, class: 'mage', type: 'minion', rarity: 'legendary',
+      attack: 5, health: 7, keywords: [],
+      text: '每當你施放一個法術，將一張「火球術」置入你的手牌。', artTheme: 'antonidas',
+      effects: {
+        trigger: { event: 'spell_cast_friendly', effects: [{ op: 'add_card', cardId: 'c012', count: 1 }] }
+      }
+    },
+    {
+      id: 'c214', name: '炎爆術', cost: 10, class: 'mage', type: 'spell', rarity: 'epic',
+      targetType: 'any_character',
+      text: '造成 $10 點傷害。', artTheme: 'phoenix',
+      effects: { spell: [{ op: 'damage', target: 'selected', amount: 10 }] }
+    },
+
+    // ==================== 戰士擴充 WARRIOR II (c215 - c228) ====================
+    {
+      id: 'c215', name: '怒火中燒', cost: 0, class: 'warrior', type: 'spell', rarity: 'common',
+      targetType: 'any_minion',
+      text: '對一個手下造成 $1 點傷害，並賦予它 +2 攻擊力。', artTheme: 'brawl',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'selected', amount: 1 },
+          { op: 'buff', target: 'selected', atk: 2, hp: 0 }
+        ]
+      }
+    },
+    {
+      id: 'c216', name: '化血為膿', cost: 1, class: 'warrior', type: 'spell', rarity: 'common',
+      targetType: 'any_minion',
+      text: '對一個手下造成 $1 點傷害，並召喚一個 2/2 的軟泥怪。', artTheme: 'ooze',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'selected', amount: 1 },
+          { op: 'summon_custom', name: '血化軟泥', atk: 2, hp: 2, count: 1, artTheme: 'ooze' }
+        ]
+      }
+    },
+    {
+      id: 'c217', name: '武器鍛造升級', cost: 1, class: 'warrior', type: 'spell', rarity: 'rare',
+      text: '若你有武器，賦予它 +1/+1；否則裝備一把 2/2 的重型戰斧。', artTheme: 'gorehowl',
+      effects: {
+        spell: [{
+          op: 'conditional', cond: 'has_weapon',
+          then: [{ op: 'buff', target: 'friendly_weapon', atk: 1, hp: 1 }],
+          else: [{ op: 'equip_weapon', cardId: 't_battle_axe' }]
+        }]
+      }
+    },
+    {
+      id: 'c218', name: '狂暴怒吼', cost: 2, class: 'warrior', type: 'spell', rarity: 'common',
+      targetType: 'damaged_friendly_minion',
+      text: '賦予一個受傷的友方手下 +3/+3。', artTheme: 'berserker',
+      effects: { spell: [{ op: 'buff', target: 'selected', atk: 3, hp: 3 }] }
+    },
+    {
+      id: 'c219', name: '猛擊', cost: 2, class: 'warrior', type: 'spell', rarity: 'common',
+      targetType: 'any_minion',
+      text: '對一個手下造成 $2 點傷害。抽一張牌。', artTheme: 'gorehowl',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'selected', amount: 2 },
+          { op: 'draw', count: 1 }
+        ]
+      }
+    },
+    {
+      id: 'c220', name: '暴虐食屍鬼', cost: 3, class: 'warrior', type: 'minion', rarity: 'common',
+      tribe: 'undead', attack: 3, health: 3, keywords: [],
+      text: '戰吼：對所有其他手下造成 1 點傷害。', artTheme: 'deathlord',
+      effects: { battlecry: [{ op: 'damage', target: 'all_other_minions', amount: 1 }] }
+    },
+    {
+      id: 'c221', name: '國王護衛劍', cost: 3, class: 'warrior', type: 'weapon', rarity: 'rare',
+      attack: 3, health: 3, keywords: [], text: '', artTheme: 'silver_sword'
+    },
+    {
+      id: 'c222', name: '血蹄勇戰者', cost: 4, class: 'warrior', type: 'minion', rarity: 'common',
+      attack: 2, health: 6, keywords: ['taunt'],
+      text: '嘲諷。受傷時具有 +3 攻擊力。', artTheme: 'orc_warrior',
+      effects: { enrage: { atk: 3 } }
+    },
+    {
+      id: 'c223', name: '致死打擊', cost: 4, class: 'warrior', type: 'spell', rarity: 'rare',
+      targetType: 'any_character',
+      text: '造成 $4 點傷害。若你的英雄生命值小於或等於 15，改為造成 $6 點傷害。', artTheme: 'gorehowl',
+      effects: {
+        spell: [{
+          op: 'conditional', cond: 'hero_hp_le_15',
+          then: [{ op: 'damage', target: 'selected', amount: 6 }],
+          else: [{ op: 'damage', target: 'selected', amount: 4 }]
+        }]
+      }
+    },
+    {
+      id: 'c224', name: '死亡之咬', cost: 4, class: 'warrior', type: 'weapon', rarity: 'common',
+      attack: 4, health: 2, keywords: [], text: '', artTheme: 'gorehowl'
+    },
+    {
+      id: 'c225', name: '絕命亂鬥', cost: 5, class: 'warrior', type: 'spell', rarity: 'epic',
+      text: '隨機保留場上一個手下，消滅所有其他手下。', artTheme: 'brawl',
+      effects: { spell: [{ op: 'brawl' }] }
+    },
+    {
+      id: 'c226', name: '盾甲侍女', cost: 6, class: 'warrior', type: 'minion', rarity: 'rare',
+      attack: 5, health: 5, keywords: [],
+      text: '戰吼：獲得 5 點護甲值。', artTheme: 'valkyr',
+      effects: { battlecry: [{ op: 'gain_armor', amount: 5 }] }
+    },
+    {
+      id: 'c227', name: '血吼之斧', cost: 7, class: 'warrior', type: 'weapon', rarity: 'epic',
+      attack: 7, health: 1, keywords: [], text: '', artTheme: 'gorehowl'
+    },
+    {
+      id: 'c228', name: '暴風國王瓦里安', cost: 10, class: 'warrior', type: 'minion', rarity: 'legendary',
+      attack: 7, health: 7, keywords: [],
+      text: '戰吼：抽 3 張牌，並獲得 5 點護甲值。', artTheme: 'jouster',
+      effects: {
+        battlecry: [
+          { op: 'draw', count: 3 },
+          { op: 'gain_armor', amount: 5 }
+        ]
+      }
+    },
+
+    // ==================== 獵人擴充 HUNTER II (c229 - c242) ====================
+    {
+      id: 'c229', name: '熾炎蝙蝠', cost: 1, class: 'hunter', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 2, health: 1, keywords: [],
+      text: '死亡之聲：隨機對一個敵人造成 1 點傷害。', artTheme: 'phoenix',
+      effects: { deathrattle: [{ op: 'damage', target: 'random_enemy', amount: 1 }] }
+    },
+    {
+      id: 'c230', name: '織網魔蛛', cost: 1, class: 'hunter', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 1, health: 1, keywords: [],
+      text: '死亡之聲：隨機將一張野獸牌置入你的手牌。', artTheme: 'spider',
+      effects: { deathrattle: [{ op: 'add_random_card', pool: 'beast', count: 1 }] }
+    },
+    {
+      id: 'c231', name: '狙擊陷阱', cost: 2, class: 'hunter', type: 'secret', rarity: 'common',
+      text: '秘密：當你的對手打出一個手下時，對該手下造成 $4 點傷害。', artTheme: 'secret_hunter',
+      effects: {
+        secret: { trigger: 'enemy_plays_minion', effects: [{ op: 'damage', target: 'played_minion', amount: 4 }] }
+      }
+    },
+    {
+      id: 'c232', name: '捕熊陷阱', cost: 2, class: 'hunter', type: 'secret', rarity: 'common',
+      text: '秘密：當你的英雄受到攻擊後，召喚一隻 3/3 並具有嘲諷的護主灰熊。', artTheme: 'secret_hunter',
+      effects: {
+        secret: { trigger: 'enemy_attacks_hero', effects: [{ op: 'summon', cardId: 't_trap_bear', count: 1 }] }
+      }
+    },
+    {
+      id: 'c233', name: '快速射擊', cost: 2, class: 'hunter', type: 'spell', rarity: 'common',
+      targetType: 'any_character',
+      text: '造成 $3 點傷害。', artTheme: 'arrow_arcane',
+      effects: { spell: [{ op: 'damage', target: 'selected', amount: 3 }] }
+    },
+    {
+      id: 'c234', name: '皇家雷象', cost: 2, class: 'hunter', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 3, health: 2, keywords: [],
+      text: '戰吼：隨機將一張野獸牌置入你的手牌。', artTheme: 'rhino',
+      effects: { battlecry: [{ op: 'add_random_card', pool: 'beast', count: 1 }] }
+    },
+    {
+      id: 'c235', name: '致命射擊', cost: 3, class: 'hunter', type: 'spell', rarity: 'common',
+      text: '隨機消滅一個敵方手下。', artTheme: 'big_game_hunter',
+      effects: { spell: [{ op: 'destroy', target: 'random_enemy_minion' }] }
+    },
+    {
+      id: 'c236', name: '腐肉巨蟲', cost: 3, class: 'hunter', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 2, health: 5, keywords: [], text: '', artTheme: 'spider'
+    },
+    {
+      id: 'c237', name: '寄生惡狼', cost: 4, class: 'hunter', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 3, health: 3, keywords: [],
+      text: '死亡之聲：召喚兩隻 1/1 的鬼靈蜘蛛。', artTheme: 'wolf',
+      effects: { deathrattle: [{ op: 'summon', cardId: 't_spectral_spider', count: 2 }] }
+    },
+    {
+      id: 'c238', name: '苔原犀牛', cost: 5, class: 'hunter', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 2, health: 5, keywords: ['charge'],
+      text: '衝鋒。你的其他野獸獲得 +1 攻擊力。', artTheme: 'rhino',
+      effects: { aura: { scope: 'friendly_beasts', atk: 1, hp: 0 } }
+    },
+    {
+      id: 'c239', name: '凍原巨犀領主', cost: 5, class: 'hunter', type: 'minion', rarity: 'rare',
+      tribe: 'beast', attack: 4, health: 5, keywords: ['rush'],
+      text: '突襲。戰吼：賦予另一個友方野獸 +2/+2。', artTheme: 'rhino',
+      targetType: 'friendly_beast',
+      effects: { battlecry: [{ op: 'buff', target: 'selected', atk: 2, hp: 2 }] }
+    },
+    {
+      id: 'c240', name: '荒野獸群呼喚', cost: 8, class: 'hunter', type: 'spell', rarity: 'epic',
+      text: '同時召喚全部三隻動物夥伴（霍弗、雷歐克與米莎）！', artTheme: 'bear',
+      effects: {
+        spell: [
+          { op: 'summon', cardId: 't_huffer', count: 1 },
+          { op: 'summon', cardId: 't_leokk', count: 1 },
+          { op: 'summon', cardId: 't_misha', count: 1 }
+        ]
+      }
+    },
+    {
+      id: 'c241', name: '巨型沙漠蟲王', cost: 8, class: 'hunter', type: 'minion', rarity: 'epic',
+      tribe: 'beast', attack: 8, health: 8, keywords: ['rush', 'windfury'],
+      text: '突襲、風怒', artTheme: 'scarab'
+    },
+    {
+      id: 'c242', name: '暴龍王克洛許', cost: 9, class: 'hunter', type: 'minion', rarity: 'legendary',
+      tribe: 'beast', attack: 8, health: 8, keywords: ['charge'],
+      text: '衝鋒', artTheme: 'king_krush'
+    },
+
+    // ==================== 聖騎士擴充 PALADIN II (c243 - c256) ====================
+    {
+      id: 'c243', name: '懺悔', cost: 1, class: 'paladin', type: 'secret', rarity: 'common',
+      text: '秘密：當你的對手打出一個手下時，使該手下的生命值變為 1。', artTheme: 'secret_paladin',
+      effects: {
+        secret: { trigger: 'enemy_plays_minion', effects: [{ op: 'set_stats', target: 'played_minion', hp: 1 }] }
+      }
+    },
+    {
+      id: 'c244', name: '智慧祝福', cost: 1, class: 'paladin', type: 'spell', rarity: 'common',
+      targetType: 'any_minion',
+      text: '賦予一個手下 +1/+2，並抽一張牌。', artTheme: 'tome',
+      effects: {
+        spell: [
+          { op: 'buff', target: 'selected', atk: 1, hp: 2 },
+          { op: 'draw', count: 1 }
+        ]
+      }
+    },
+    {
+      id: 'c245', name: '銀色保衛者', cost: 2, class: 'paladin', type: 'minion', rarity: 'common',
+      attack: 2, health: 2, keywords: [], targetType: 'friendly_minion',
+      text: '戰吼：賦予一個友方手下聖盾術。', artTheme: 'squire_light',
+      effects: { battlecry: [{ op: 'buff', target: 'selected', atk: 0, hp: 0, keywords: ['divineShield'] }] }
+    },
+    {
+      id: 'c246', name: '護盾機器人', cost: 2, class: 'paladin', type: 'minion', rarity: 'common',
+      tribe: 'mech', attack: 2, health: 2, keywords: ['divineShield'],
+      text: '聖盾術', artTheme: 'annoyotron'
+    },
+    {
+      id: 'c247', name: '作戰動員', cost: 3, class: 'paladin', type: 'spell', rarity: 'rare',
+      text: '召喚三個 1/1 的白銀之手新兵，並裝備一把 1/4 的聖光的正義。', artTheme: 'jouster',
+      effects: {
+        spell: [
+          { op: 'summon', cardId: 't_recruit', count: 3 },
+          { op: 'equip_weapon', cardId: 'c048' }
+        ]
+      }
+    },
+    {
+      id: 'c248', name: '齒輪光錘', cost: 3, class: 'paladin', type: 'weapon', rarity: 'epic',
+      attack: 2, health: 3, keywords: [],
+      text: '戰吼：隨機賦予一個友方手下聖盾術與嘲諷。', artTheme: 'hammer',
+      effects: {
+        battlecry: [{ op: 'buff', target: 'random_friendly_minion', atk: 0, hp: 0, keywords: ['divineShield', 'taunt'] }]
+      }
+    },
+    {
+      id: 'c249', name: '奧達曼守護者', cost: 4, class: 'paladin', type: 'minion', rarity: 'common',
+      attack: 3, health: 4, keywords: [], targetType: 'any_minion',
+      text: '戰吼：使一個手下的攻擊力與生命值變為 3/3。', artTheme: 'valkyr',
+      effects: { battlecry: [{ op: 'set_stats', target: 'selected', atk: 3, hp: 3 }] }
+    },
+    {
+      id: 'c250', name: '魚人聖殿騎士', cost: 4, class: 'paladin', type: 'minion', rarity: 'common',
+      tribe: 'murloc', attack: 3, health: 4, keywords: [],
+      text: '戰吼：隨機召喚一個 1/1 的魚人斥候並將一張魚人牌置入手牌。', artTheme: 'murloc_king',
+      effects: {
+        battlecry: [
+          { op: 'summon', cardId: 't_murloc_scout', count: 1 },
+          { op: 'add_random_card', pool: 'murloc', count: 1 }
+        ]
+      }
+    },
+    {
+      id: 'c251', name: '嚴肅守夜', cost: 5, class: 'paladin', type: 'spell', rarity: 'common',
+      dynamicCost: 'died_this_turn',
+      text: '抽 2 張牌。本回合每有一個手下死亡，此牌消耗減少 (1) 點。', artTheme: 'holy_light',
+      effects: { spell: [{ op: 'draw', count: 2 }] }
+    },
+    {
+      id: 'c252', name: '軍需官', cost: 5, class: 'paladin', type: 'minion', rarity: 'epic',
+      attack: 2, health: 5, keywords: [],
+      text: '戰吼：賦予你的所有友方手下 +2/+2。', artTheme: 'jouster',
+      effects: { battlecry: [{ op: 'buff', target: 'other_friendly_minions', atk: 2, hp: 2 }] }
+    },
+    {
+      id: 'c253', name: '復仇之怒', cost: 6, class: 'paladin', type: 'spell', rarity: 'epic',
+      text: '造成 $8 點傷害，隨機分配給所有敵人。', artTheme: 'lightbomb',
+      effects: { spell: [{ op: 'missiles', target: 'all_enemies', count: 8 }] }
+    },
+    {
+      id: 'c254', name: '純潔者耶德瑞克', cost: 7, class: 'paladin', type: 'minion', rarity: 'legendary',
+      attack: 3, health: 7, keywords: [],
+      text: '戰吼：使所有敵方手下的攻擊力變為 1。', artTheme: 'jouster',
+      effects: { battlecry: [{ op: 'equalize_all_atk_1' }] }
+    },
+    {
+      id: 'c255', name: '聖療術', cost: 8, class: 'paladin', type: 'spell', rarity: 'epic',
+      targetType: 'any_character',
+      text: '恢復 8 點生命值。抽 3 張牌。', artTheme: 'holy_light',
+      effects: {
+        spell: [
+          { op: 'heal', target: 'selected', amount: 8 },
+          { op: 'draw', count: 3 }
+        ]
+      }
+    },
+    {
+      id: 'c256', name: '提里奧・弗丁', cost: 8, class: 'paladin', type: 'minion', rarity: 'legendary',
+      attack: 6, health: 6, keywords: ['divineShield', 'taunt'],
+      text: '聖盾術、嘲諷。死亡之聲：裝備一把 5/3 的灰燼使者。', artTheme: 'tirion',
+      effects: { deathrattle: [{ op: 'equip_weapon', cardId: 't_ashbringer' }] }
+    },
+
+    // ==================== 牧師擴充 PRIEST II (c257 - c270) ====================
+    {
+      id: 'c257', name: '快速治療', cost: 1, class: 'priest', type: 'spell', rarity: 'common',
+      targetType: 'any_character',
+      text: '恢復 5 點生命值。', artTheme: 'valkyr',
+      effects: { spell: [{ op: 'heal', target: 'selected', amount: 5 }] }
+    },
+    {
+      id: 'c258', name: '復活術', cost: 2, class: 'priest', type: 'spell', rarity: 'rare',
+      text: '隨機召喚一個在本局對戰中死亡的友方手下。', artTheme: 'valkyr',
+      effects: { spell: [{ op: 'resurrect_friendly', count: 1 }] }
+    },
+    {
+      id: 'c259', name: '龍眠教官', cost: 2, class: 'priest', type: 'minion', rarity: 'rare',
+      attack: 1, health: 4, keywords: [],
+      text: '戰吼：若你手牌中有龍類，獲得 +1 攻擊力與嘲諷。', artTheme: 'valkyr',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'holding_dragon',
+          then: [{ op: 'buff', target: 'self', atk: 1, hp: 0, keywords: ['taunt'] }]
+        }]
+      }
+    },
+    {
+      id: 'c260', name: '黑暗教徒', cost: 3, class: 'priest', type: 'minion', rarity: 'common',
+      attack: 3, health: 4, keywords: [],
+      text: '死亡之聲：隨機賦予一個友方手下 +3 生命值。', artTheme: 'cultist',
+      effects: { deathrattle: [{ op: 'buff', target: 'random_friendly_minion', atk: 0, hp: 3 }] }
+    },
+    {
+      id: 'c261', name: '費倫的恩澤', cost: 3, class: 'priest', type: 'spell', rarity: 'common',
+      targetType: 'any_minion',
+      text: '賦予一個手下 +2/+4，並使你的英雄獲得 2 點護甲。', artTheme: 'lightbomb',
+      effects: {
+        spell: [
+          { op: 'buff', target: 'selected', atk: 2, hp: 4 },
+          { op: 'gain_armor', amount: 2 }
+        ]
+      }
+    },
+    {
+      id: 'c262', name: '宴會牧師', cost: 4, class: 'priest', type: 'minion', rarity: 'common',
+      attack: 3, health: 6, keywords: [],
+      text: '每當你施放一個法術，為你的英雄恢復 3 點生命值。', artTheme: 'cleric',
+      effects: {
+        trigger: { event: 'spell_cast_friendly', effects: [{ op: 'heal', target: 'friendly_hero', amount: 3 }] }
+      }
+    },
+    {
+      id: 'c263', name: '暗影狂亂使徒', cost: 4, class: 'priest', type: 'minion', rarity: 'rare',
+      attack: 3, health: 5, keywords: [], targetType: 'any_minion',
+      text: '戰吼：使一個手下的攻擊力與生命值互換。', artTheme: 'alchemist',
+      effects: { battlecry: [{ op: 'swap_atk_hp', target: 'selected' }] }
+    },
+    {
+      id: 'c264', name: '瑪瑙主教', cost: 5, class: 'priest', type: 'minion', rarity: 'rare',
+      attack: 3, health: 4, keywords: [],
+      text: '戰吼：隨機召喚一個在本局對戰中死亡的友方手下。', artTheme: 'valkyr',
+      effects: { battlecry: [{ op: 'resurrect_friendly', count: 1 }] }
+    },
+    {
+      id: 'c265', name: '極惡之咒', cost: 5, class: 'priest', type: 'spell', rarity: 'rare',
+      text: '對所有手下造成 $3 點傷害。', artTheme: 'shadowflame',
+      effects: { spell: [{ op: 'damage', target: 'all_minions', amount: 3 }] }
+    },
+    {
+      id: 'c266', name: '龍息藥水', cost: 6, class: 'priest', type: 'spell', rarity: 'epic',
+      text: '對所有敵方手下造成 $5 點傷害。', artTheme: 'alchemist',
+      effects: { spell: [{ op: 'damage', target: 'all_enemy_minions', amount: 5 }] }
+    },
+    {
+      id: 'c267', name: '神聖之火', cost: 6, class: 'priest', type: 'spell', rarity: 'rare',
+      targetType: 'any_character',
+      text: '造成 $5 點傷害。為你的英雄恢復 5 點生命值。', artTheme: 'lightbomb',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'selected', amount: 5 },
+          { op: 'heal', target: 'friendly_hero', amount: 5 }
+        ]
+      }
+    },
+    {
+      id: 'c268', name: '聖光炸彈', cost: 6, class: 'priest', type: 'spell', rarity: 'epic',
+      text: '對每個手下造成等同於其自身攻擊力的傷害。', artTheme: 'lightbomb',
+      effects: { spell: [{ op: 'lightbomb' }] }
+    },
+    {
+      id: 'c269', name: '密教暗影祭司', cost: 6, class: 'priest', type: 'minion', rarity: 'epic',
+      attack: 4, health: 5, keywords: [], targetType: 'enemy_minion_atk_le_2',
+      text: '戰吼：取得一個攻擊力小於或等於 2 的敵方手下的控制權。', artTheme: 'cultist',
+      effects: { battlecry: [{ op: 'mind_control', target: 'selected' }] }
+    },
+    {
+      id: 'c270', name: '告解者帕爾璀絲', cost: 7, class: 'priest', type: 'minion', rarity: 'legendary',
+      attack: 5, health: 4, keywords: [],
+      text: '戰吼與回合結束時：隨機將一張傳說手下置入你的手牌。', artTheme: 'valkyr',
+      effects: {
+        battlecry: [{ op: 'add_random_card', pool: 'legendary', count: 1 }],
+        turnEnd: [{ op: 'add_random_card', pool: 'legendary', count: 1 }]
+      }
+    },
+
+    // ==================== 盜賊擴充 ROGUE II (c271 - c284) ====================
+    {
+      id: 'c271', name: '伺機待發', cost: 0, class: 'rogue', type: 'spell', rarity: 'epic',
+      text: '使你手牌中所有法術消耗減少 (1) 點。', artTheme: 'shadowstep',
+      effects: { spell: [{ op: 'reduce_hand_cost', cardType: 'spell', delta: -1 }] }
+    },
+    {
+      id: 'c272', name: '吹噓海盜', cost: 1, class: 'rogue', type: 'minion', rarity: 'common',
+      tribe: 'pirate', attack: 1, health: 1, keywords: [],
+      text: '戰吼：隨機將一張對手職業的卡牌置入你的手牌。', artTheme: 'buccaneer',
+      effects: { battlecry: [{ op: 'add_random_card', pool: 'enemy_class_card', count: 1 }] }
+    },
+    {
+      id: 'c273', name: '幽暗城商販', cost: 2, class: 'rogue', type: 'minion', rarity: 'common',
+      tribe: 'undead', attack: 2, health: 2, keywords: [],
+      text: '死亡之聲：隨機將一張對手職業的卡牌置入你的手牌。', artTheme: 'cultist',
+      effects: { deathrattle: [{ op: 'add_random_card', pool: 'enemy_class_card', count: 1 }] }
+    },
+    {
+      id: 'c274', name: '自動理髮機甲', cost: 2, class: 'rogue', type: 'minion', rarity: 'common',
+      tribe: 'mech', attack: 3, health: 2, keywords: [],
+      text: '戰吼：賦予你的武器 +1 攻擊力。', artTheme: 'shredder',
+      effects: { battlecry: [{ op: 'buff', target: 'friendly_weapon', atk: 1, hp: 0 }] }
+    },
+    {
+      id: 'c275', name: '艾德溫・范克里夫', cost: 3, class: 'rogue', type: 'minion', rarity: 'legendary',
+      attack: 2, health: 2, keywords: [],
+      text: '連擊：本回合在此牌前每打出過一張其他牌，便獲得 +2/+2。', artTheme: 'vancleef',
+      effects: {
+        comboMode: 'bonus',
+        combo: [{ op: 'edwin_scale' }]
+      }
+    },
+    {
+      id: 'c276', name: '毀滅之刃', cost: 3, class: 'rogue', type: 'weapon', rarity: 'rare',
+      attack: 2, health: 2, keywords: [], targetType: 'any_character',
+      text: '戰吼：造成 1 點傷害。連擊：改為造成 2 點傷害。', artTheme: 'kingsbane',
+      effects: {
+        battlecry: [{ op: 'damage', target: 'selected', amount: 1 }],
+        comboMode: 'bonus',
+        combo: [{ op: 'damage', target: 'selected', amount: 1 }]
+      }
+    },
+    {
+      id: 'c277', name: '暗影打擊', cost: 3, class: 'rogue', type: 'spell', rarity: 'common',
+      targetType: 'undamaged_minion',
+      text: '對一個未受傷的手下造成 $5 點傷害。', artTheme: 'kingsbane',
+      effects: { spell: [{ op: 'damage', target: 'selected', amount: 5 }] }
+    },
+    {
+      id: 'c278', name: '盜墓匪賊', cost: 4, class: 'rogue', type: 'minion', rarity: 'common',
+      attack: 5, health: 4, keywords: [],
+      text: '死亡之聲：將一張「幸運幣」置入你的手牌。', artTheme: 'explorer',
+      effects: { deathrattle: [{ op: 'add_card', cardId: 't_coin', count: 1 }] }
+    },
+    {
+      id: 'c279', name: '修補匠磨刀油', cost: 4, class: 'rogue', type: 'spell', rarity: 'common',
+      text: '賦予你的武器 +3 攻擊力。連擊：隨機賦予一個友方手下 +3 攻擊力。', artTheme: 'alchemist',
+      effects: {
+        spell: [{ op: 'buff', target: 'friendly_weapon', atk: 3, hp: 0 }],
+        comboMode: 'bonus',
+        combo: [{ op: 'buff', target: 'random_friendly_minion', atk: 3, hp: 0 }]
+      }
+    },
+    {
+      id: 'c280', name: '黑鐵潛藏者', cost: 5, class: 'rogue', type: 'minion', rarity: 'rare',
+      attack: 4, health: 3, keywords: [],
+      text: '戰吼：對所有未受傷的敵方手下造成 2 點傷害。', artTheme: 'si7',
+      effects: { battlecry: [{ op: 'damage', target: 'all_enemy_minions', amount: 2 }] }
+    },
+    {
+      id: 'c281', name: '暗影施法者', cost: 5, class: 'rogue', type: 'minion', rarity: 'epic',
+      attack: 4, health: 4, keywords: [], targetType: 'friendly_minion',
+      text: '戰吼：複製一個友方手下置入戰場。', artTheme: 'faceless',
+      effects: { battlecry: [{ op: 'copy_minion', target: 'selected' }] }
+    },
+    {
+      id: 'c282', name: '劫持者', cost: 6, class: 'rogue', type: 'minion', rarity: 'epic',
+      attack: 5, health: 3, keywords: [], targetType: 'any_minion',
+      text: '連擊：將一個手下移回其擁有者的手牌。', artTheme: 'vancleef',
+      effects: {
+        comboTargetOnly: true,
+        comboMode: 'bonus',
+        combo: [{ op: 'return_to_hand', target: 'selected', costDelta: 0 }]
+      }
+    },
+    {
+      id: 'c283', name: '全體消失術', cost: 6, class: 'rogue', type: 'spell', rarity: 'common',
+      text: '將場上所有手下移回其擁有者的手牌。', artTheme: 'shadowstep',
+      effects: { spell: [{ op: 'return_to_hand', target: 'all_minions', costDelta: 0 }] }
+    },
+    {
+      id: 'c284', name: '地穴領主阿努巴', cost: 9, class: 'rogue', type: 'minion', rarity: 'legendary',
+      tribe: 'undead', attack: 8, health: 4, keywords: [],
+      text: '死亡之聲：召喚一個 4/4 的蛛魔戰士，並將此牌移回你的手牌。', artTheme: 'scarab',
+      effects: {
+        deathrattle: [
+          { op: 'summon', cardId: 't_nerubian', count: 1 },
+          { op: 'add_card', cardId: 'c284', count: 1 }
+        ]
+      }
+    },
+
+    // ==================== 薩滿擴充 SHAMAN II (c285 - c298) ====================
+    {
+      id: 'c285', name: '圖騰之力', cost: 0, class: 'shaman', type: 'spell', rarity: 'common',
+      text: '賦予你的所有友方手下 +2 生命值（若有圖騰額外 +1 攻擊力）。', artTheme: 'totem_earth',
+      effects: {
+        spell: [{
+          op: 'conditional', cond: 'has_totem',
+          then: [{ op: 'buff', target: 'all_friendly_minions', atk: 1, hp: 2 }],
+          else: [{ op: 'buff', target: 'all_friendly_minions', atk: 0, hp: 2 }]
+        }]
+      }
+    },
+    {
+      id: 'c286', name: '坑道穴居人', cost: 1, class: 'shaman', type: 'minion', rarity: 'common',
+      attack: 1, health: 3, keywords: [],
+      text: '每當你打出一張具有超載的牌，獲得 +2 攻擊力。', artTheme: 'earth_elemental',
+      effects: {
+        trigger: { event: 'overload_card_played', effects: [{ op: 'buff', target: 'self', atk: 2, hp: 0 }] }
+      }
+    },
+    {
+      id: 'c287', name: '先祖之魂', cost: 2, class: 'shaman', type: 'spell', rarity: 'rare',
+      targetType: 'any_minion',
+      text: '賦予一個手下「死亡之聲：再次召喚此手下」。', artTheme: 'ancestral',
+      effects: { spell: [{ op: 'grant_resummon_dr', target: 'selected' }] }
+    },
+    {
+      id: 'c288', name: '連環爆裂', cost: 2, class: 'shaman', type: 'spell', rarity: 'common',
+      overload: 1, targetType: 'any_character',
+      text: '造成 $3 至 $6 點傷害。超載：(1)', artTheme: 'lightning',
+      effects: { spell: [{ op: 'random_range_damage', target: 'selected', min: 3, max: 6 }] }
+    },
+    {
+      id: 'c289', name: '圖騰魔像', cost: 2, class: 'shaman', type: 'minion', rarity: 'common',
+      overload: 1, tribe: 'totem', attack: 3, health: 4, keywords: [],
+      text: '超載：(1)', artTheme: 'totem_earth'
+    },
+    {
+      id: 'c290', name: '熔岩震擊', cost: 2, class: 'shaman', type: 'spell', rarity: 'rare',
+      targetType: 'any_character',
+      text: '造成 $2 點傷害。解鎖你所有超載的法力水晶。', artTheme: 'lava_burst',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'selected', amount: 2 },
+          { op: 'unlock_overload' }
+        ]
+      }
+    },
+    {
+      id: 'c291', name: '熔岩爆發', cost: 3, class: 'shaman', type: 'spell', rarity: 'rare',
+      overload: 2, targetType: 'any_character',
+      text: '造成 $5 點傷害。超載：(2)', artTheme: 'lava_burst',
+      effects: { spell: [{ op: 'damage', target: 'selected', amount: 5 }] }
+    },
+    {
+      id: 'c292', name: '治癒之泉', cost: 3, class: 'shaman', type: 'spell', rarity: 'rare',
+      targetType: 'any_character',
+      text: '恢復 10 點生命值。', artTheme: 'ancestral',
+      effects: { spell: [{ op: 'heal', target: 'selected', amount: 10 }] }
+    },
+    {
+      id: 'c293', name: '無面投火者', cost: 4, class: 'shaman', type: 'minion', rarity: 'common',
+      overload: 2, attack: 7, health: 7, keywords: [],
+      text: '超載：(2)', artTheme: 'faceless'
+    },
+    {
+      id: 'c294', name: '雷霆崖勇士', cost: 5, class: 'shaman', type: 'minion', rarity: 'rare',
+      attack: 3, health: 6, keywords: [],
+      text: '你的圖騰獲得 +2 攻擊力。在你的回合結束時，隨機召喚一個基礎圖騰。', artTheme: 'totem_air',
+      effects: {
+        aura: { scope: 'friendly_totems', atk: 2, hp: 0 },
+        turnEnd: [{ op: 'summon_basic_totem' }]
+      }
+    },
+    {
+      id: 'c295', name: '大地土元素', cost: 5, class: 'shaman', type: 'minion', rarity: 'epic',
+      overload: 3, tribe: 'elemental', attack: 7, health: 8, keywords: ['taunt'],
+      text: '嘲諷。超載：(3)', artTheme: 'earth_elemental'
+    },
+    {
+      id: 'c296', name: '元素毀滅', cost: 3, class: 'shaman', type: 'spell', rarity: 'epic',
+      overload: 4,
+      text: '對所有手下造成 $4 至 $5 點傷害。超載：(4)', artTheme: 'lava_burst',
+      effects: { spell: [{ op: 'random_range_damage', target: 'all_minions', min: 4, max: 5 }] }
+    },
+    {
+      id: 'c297', name: '獵潮者耐普圖隆', cost: 7, class: 'shaman', type: 'minion', rarity: 'legendary',
+      overload: 3, tribe: 'elemental', attack: 7, health: 7, keywords: [],
+      text: '戰吼：隨機將 4 張魚人牌置入你的手牌。超載：(3)', artTheme: 'sea_giant',
+      effects: { battlecry: [{ op: 'add_random_card', pool: 'murloc', count: 4 }] }
+    },
+    {
+      id: 'c298', name: '風領主奧拉基爾', cost: 8, class: 'shaman', type: 'minion', rarity: 'legendary',
+      tribe: 'elemental', attack: 3, health: 5, keywords: ['windfury', 'charge', 'divineShield', 'taunt'],
+      text: '風怒、衝鋒、聖盾術、嘲諷', artTheme: 'alakir'
+    },
+
+    // ==================== 術士擴充 WARLOCK II (c299 - c312) ====================
+    {
+      id: 'c299', name: '力量的代價', cost: 1, class: 'warlock', type: 'spell', rarity: 'common',
+      targetType: 'friendly_minion',
+      text: '本回合賦予一個友方手下 +4 攻擊力與突襲。', artTheme: 'shadowflame',
+      effects: { spell: [{ op: 'buff', target: 'selected', atk: 4, hp: 0, keywords: ['rush'], temp: true }] }
+    },
+    {
+      id: 'c300', name: '著魔村民', cost: 1, class: 'warlock', type: 'minion', rarity: 'common',
+      attack: 1, health: 1, keywords: [],
+      text: '死亡之聲：召喚一個 1/1 的暗影小鬼。', artTheme: 'cultist',
+      effects: { deathrattle: [{ op: 'summon', cardId: 't_imp', count: 1 }] }
+    },
+    {
+      id: 'c301', name: '暗色炸彈', cost: 2, class: 'warlock', type: 'spell', rarity: 'common',
+      targetType: 'any_character',
+      text: '造成 $3 點傷害。', artTheme: 'shadowflame',
+      effects: { spell: [{ op: 'damage', target: 'selected', amount: 3 }] }
+    },
+    {
+      id: 'c302', name: '惡魔感知', cost: 3, class: 'warlock', type: 'spell', rarity: 'common',
+      text: '隨機將 2 張惡魔牌置入你的手牌。', artTheme: 'imp_portal',
+      effects: { spell: [{ op: 'add_random_card', pool: 'demon', count: 2 }] }
+    },
+    {
+      id: 'c303', name: '惡魔怒火', cost: 3, class: 'warlock', type: 'spell', rarity: 'common',
+      text: '對所有非惡魔手下（敵我全體手下）造成 $2 點傷害。', artTheme: 'shadowflame',
+      effects: { spell: [{ op: 'damage', target: 'all_minions', amount: 2 }] }
+    },
+    {
+      id: 'c304', name: '暗影烈焰', cost: 4, class: 'warlock', type: 'spell', rarity: 'rare',
+      targetType: 'friendly_minion',
+      text: '消滅一個友方手下，對所有敵方手下造成等同其攻擊力的傷害。', artTheme: 'shadowflame',
+      effects: { spell: [{ op: 'shadowflame', target: 'selected' }] }
+    },
+    {
+      id: 'c305', name: '小鬼爆破', cost: 4, class: 'warlock', type: 'spell', rarity: 'rare',
+      targetType: 'any_minion',
+      text: '對一個手下造成 $3 點傷害，並召喚三個 1/1 的小鬼。', artTheme: 'imp_portal',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'selected', amount: 3 },
+          { op: 'summon', cardId: 't_imp', count: 3 }
+        ]
+      }
+    },
+    {
+      id: 'c306', name: '召喚傳送門', cost: 4, class: 'warlock', type: 'minion', rarity: 'common',
+      attack: 0, health: 4, keywords: [],
+      text: '你的手下牌消耗減少 (2) 點。', artTheme: 'imp_portal',
+      effects: { aura: { scope: 'minions_cost', costDelta: -2 } }
+    },
+    {
+      id: 'c307', name: '虛空召喚者', cost: 4, class: 'warlock', type: 'minion', rarity: 'common',
+      tribe: 'demon', attack: 3, health: 4, keywords: [],
+      text: '死亡之聲：隨機將一張惡魔牌置入手牌，其消耗減少 (2) 點。', artTheme: 'voidwalker',
+      effects: { deathrattle: [{ op: 'add_random_card', pool: 'demon', count: 1, costMod: -2 }] }
+    },
+    {
+      id: 'c308', name: '末日災禍', cost: 5, class: 'warlock', type: 'spell', rarity: 'epic',
+      targetType: 'any_character',
+      text: '造成 $2 點傷害，並召喚一個 3/2 的烈焰小鬼與 1/3 的虛空行者。', artTheme: 'imp_portal',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'selected', amount: 2 },
+          { op: 'summon', cardId: 'c102', count: 1 },
+          { op: 'summon', cardId: 'c101', count: 1 }
+        ]
+      }
+    },
+    {
+      id: 'c309', name: '漂浮觀察者', cost: 5, class: 'warlock', type: 'minion', rarity: 'common',
+      tribe: 'demon', attack: 4, health: 4, keywords: [],
+      text: '戰吼：若你的英雄生命值小於或等於 15，獲得 +2/+2。', artTheme: 'faceless',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'hero_hp_le_15',
+          then: [{ op: 'buff', target: 'self', atk: 2, hp: 2 }]
+        }]
+      }
+    },
+    {
+      id: 'c310', name: '淵獄懲擊者', cost: 7, class: 'warlock', type: 'minion', rarity: 'rare',
+      tribe: 'demon', attack: 6, health: 6, keywords: [],
+      text: '戰吼：對所有其他角色造成 3 點傷害。', artTheme: 'malganis',
+      effects: { battlecry: [{ op: 'damage', target: 'all_other_characters', amount: 3 }] }
+    },
+    {
+      id: 'c311', name: '扭曲暗影魔皇', cost: 8, class: 'warlock', type: 'minion', rarity: 'epic',
+      tribe: 'demon', attack: 6, health: 8, keywords: ['taunt', 'lifesteal'],
+      text: '嘲諷、生命竊取', artTheme: 'malganis'
+    },
+    {
+      id: 'c312', name: '二王瑪爾加尼斯', cost: 9, class: 'warlock', type: 'minion', rarity: 'legendary',
+      tribe: 'demon', attack: 9, health: 7, keywords: [],
+      text: '你的其他惡魔獲得 +2/+2。戰吼：獲得 5 點護甲值。', artTheme: 'malganis',
+      effects: {
+        aura: { scope: 'friendly_demons', atk: 2, hp: 2 },
+        battlecry: [{ op: 'gain_armor', amount: 5 }]
+      }
+    },
+
+    // ==================== 德魯伊擴充 DRUID II (c313 - c326) ====================
+    {
+      id: 'c313', name: '活體根鬚', cost: 1, class: 'druid', type: 'spell', rarity: 'common',
+      text: '抉擇：造成 $2 點傷害；或召喚兩個 1/1 的活體樹苗。', artTheme: 'treant',
+      effects: {
+        chooseOne: [
+          {
+            label: '荊棘纏擊', desc: '造成 $2 點傷害', targetType: 'any_character',
+            effects: [{ op: 'damage', target: 'selected', amount: 2 }]
+          },
+          {
+            label: '根鬚萌芽', desc: '召喚兩個 1/1 的活體樹苗', targetType: 'none',
+            effects: [{ op: 'summon', cardId: 't_sapling', count: 2 }]
+          }
+        ]
+      }
+    },
+    {
+      id: 'c314', name: '自然平衡', cost: 1, class: 'druid', type: 'spell', rarity: 'common',
+      targetType: 'any_minion',
+      text: '消滅一個手下。對手抽 2 張牌（本卡改為雙方各抽 1 張平衡魔力）。', artTheme: 'treant',
+      effects: {
+        spell: [
+          { op: 'destroy', target: 'selected' }
+        ]
+      }
+    },
+    {
+      id: 'c315', name: '達納蘇斯豹騎士', cost: 2, class: 'druid', type: 'minion', rarity: 'rare',
+      attack: 2, health: 3, keywords: [],
+      text: '戰吼：獲得一顆空的法力水晶。', artTheme: 'panther',
+      effects: { battlecry: [{ op: 'gain_mana', amount: 1, mode: 'empty_crystal' }] }
+    },
+    {
+      id: 'c316', name: '亞煞拉懼印記', cost: 2, class: 'druid', type: 'spell', rarity: 'common',
+      targetType: 'any_minion',
+      text: '賦予一個手下 +2/+2。若你場上有野獸，抽一張牌。', artTheme: 'mark_wild',
+      effects: {
+        spell: [
+          { op: 'buff', target: 'selected', atk: 2, hp: 2 },
+          { op: 'conditional', cond: 'has_beast', then: [{ op: 'draw', count: 1 }] }
+        ]
+      }
+    },
+    {
+      id: 'c317', name: '騎乘迅猛龍', cost: 3, class: 'druid', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 3, health: 2, keywords: [],
+      text: '死亡之聲：召喚一個 2/1 的迪菲亞強盜。', artTheme: 'raptor',
+      effects: { deathrattle: [{ op: 'summon', cardId: 't_defias_bandit', count: 1 }] }
+    },
+    {
+      id: 'c318', name: '林地月光樹妖', cost: 3, class: 'druid', type: 'minion', rarity: 'rare',
+      attack: 2, health: 4, spellDamage: 1, keywords: [],
+      text: '法術傷害 +1。戰吼：抽一張牌。', artTheme: 'dryad',
+      effects: { battlecry: [{ op: 'draw', count: 1 }] }
+    },
+    {
+      id: 'c319', name: '泥潭守護者', cost: 4, class: 'druid', type: 'minion', rarity: 'rare',
+      attack: 3, health: 3, keywords: [],
+      text: '抉擇：召喚一個 2/2 的泥潭軟泥；或獲得一顆空的法力水晶。', artTheme: 'ooze',
+      effects: {
+        chooseOne: [
+          {
+            label: '召喚軟泥', desc: '召喚一個 2/2 的樹人夥伴', targetType: 'none',
+            effects: [{ op: 'summon', cardId: 't_treant', count: 1 }]
+          },
+          {
+            label: '自然滋長', desc: '獲得一顆空的法力水晶', targetType: 'none',
+            effects: [{ op: 'gain_mana', amount: 1, mode: 'empty_crystal' }]
+          }
+        ]
+      }
+    },
+    {
+      id: 'c320', name: '荒野行者', cost: 4, class: 'druid', type: 'minion', rarity: 'common',
+      attack: 4, health: 4, keywords: [], targetType: 'friendly_beast',
+      text: '戰吼：賦予一個友方野獸 +3 生命值。', artTheme: 'dryad',
+      effects: { battlecry: [{ op: 'buff', target: 'selected', atk: 0, hp: 3 }] }
+    },
+    {
+      id: 'c321', name: '星辰墜落', cost: 5, class: 'druid', type: 'spell', rarity: 'rare',
+      text: '抉擇：對一個手下造成 $5 點傷害；或對所有敵方手下造成 $2 點傷害。', artTheme: 'starfall',
+      effects: {
+        chooseOne: [
+          {
+            label: '流星貫穿', desc: '對一個手下造成 $5 點傷害', targetType: 'any_minion',
+            effects: [{ op: 'damage', target: 'selected', amount: 5 }]
+          },
+          {
+            label: '星雨席捲', desc: '對所有敵方手下造成 $2 點傷害', targetType: 'none',
+            effects: [{ op: 'damage', target: 'all_enemy_minions', amount: 2 }]
+          }
+        ]
+      }
+    },
+    {
+      id: 'c322', name: '星火術', cost: 6, class: 'druid', type: 'spell', rarity: 'common',
+      targetType: 'any_character',
+      text: '造成 $5 點傷害。抽一張牌。', artTheme: 'starfall',
+      effects: {
+        spell: [
+          { op: 'damage', target: 'selected', amount: 5 },
+          { op: 'draw', count: 1 }
+        ]
+      }
+    },
+    {
+      id: 'c323', name: '知識古樹', cost: 7, class: 'druid', type: 'minion', rarity: 'epic',
+      attack: 5, health: 5, keywords: [],
+      text: '抉擇：抽 2 張牌；或恢復 5 點生命值。', artTheme: 'ancient_tree',
+      effects: {
+        chooseOne: [
+          {
+            label: '遠古學識', desc: '抽 2 張牌', targetType: 'none',
+            effects: [{ op: 'draw', count: 2 }]
+          },
+          {
+            label: '古樹甘露', desc: '恢復 5 點生命值', targetType: 'any_character',
+            effects: [{ op: 'heal', target: 'selected', amount: 5 }]
+          }
+        ]
+      }
+    },
+    {
+      id: 'c324', name: '戰爭古樹', cost: 7, class: 'druid', type: 'minion', rarity: 'epic',
+      attack: 5, health: 5, keywords: [],
+      text: '抉擇：獲得 +5 攻擊力；或獲得 +5 生命值與嘲諷。', artTheme: 'ancient_tree',
+      effects: {
+        chooseOne: [
+          {
+            label: '拔根狂怒', desc: '+5 攻擊力（成為 10/5）', targetType: 'none',
+            effects: [{ op: 'buff', target: 'self', atk: 5, hp: 0 }]
+          },
+          {
+            label: '扎根守護', desc: '+5 生命值與嘲諷（成為 5/10）', targetType: 'none',
+            effects: [{ op: 'buff', target: 'self', atk: 0, hp: 5, keywords: ['taunt'] }]
+          }
+        ]
+      }
+    },
+    {
+      id: 'c325', name: '自然之力', cost: 5, class: 'druid', type: 'spell', rarity: 'epic',
+      text: '召喚三個 2/2 的樹人。', artTheme: 'treant',
+      effects: { spell: [{ op: 'summon', cardId: 't_treant', count: 3 }] }
+    },
+    {
+      id: 'c326', name: '森林半神塞納留斯', cost: 9, class: 'druid', type: 'minion', rarity: 'legendary',
+      attack: 5, health: 8, keywords: [],
+      text: '抉擇：賦予你的其他手下 +2/+2；或召喚兩個 2/2 並具有嘲諷的護林樹人。', artTheme: 'cenarius',
+      effects: {
+        chooseOne: [
+          {
+            label: '半神恩賜', desc: '賦予你的其他手下 +2/+2', targetType: 'none',
+            effects: [{ op: 'buff', target: 'other_friendly_minions', atk: 2, hp: 2 }]
+          },
+          {
+            label: '森林壁壘', desc: '召喚兩個 2/2 嘲諷護林樹人', targetType: 'none',
+            effects: [{ op: 'summon', cardId: 't_treant_taunt', count: 2 }]
+          }
+        ]
+      }
+    },
+
+    // ==================== 中立擴充 NEUTRAL II (c327 - c400，共 74 張) ====================
+    // --- 1 費 (8 張: c327 - c334) ---
+    {
+      id: 'c327', name: '發條侏儒', cost: 1, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'mech', attack: 2, health: 1, keywords: [],
+      text: '死亡之聲：隨機將一張機械牌置入你的手牌。', artTheme: 'gnome_gear',
+      effects: { deathrattle: [{ op: 'add_random_card', pool: 'mech', count: 1 }] }
+    },
+    {
+      id: 'c328', name: '肉用殭屍', cost: 1, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'undead', attack: 2, health: 3, keywords: [],
+      text: '死亡之聲：為敵方英雄恢復 5 點生命值。', artTheme: 'undead_gnome',
+      effects: { deathrattle: [{ op: 'heal', target: 'enemy_hero', amount: 5 }] }
+    },
+    {
+      id: 'c329', name: '血帆海寇', cost: 1, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'pirate', attack: 1, health: 2, keywords: [],
+      text: '戰吼：使對手武器的耐久度減少 1 點（若為 1 則摧毀）。', artTheme: 'buccaneer',
+      effects: { battlecry: [{ op: 'destroy', target: 'enemy_weapon' }] }
+    },
+    {
+      id: 'c330', name: '銀色衝鋒騎兵', cost: 1, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 2, health: 1, keywords: ['rush'],
+      text: '突襲', artTheme: 'jouster'
+    },
+    {
+      id: 'c331', name: '深淵魚人斥候', cost: 1, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'murloc', attack: 1, health: 3, keywords: [],
+      text: '戰吼：為你的英雄恢復 2 點生命值。', artTheme: 'murloc',
+      effects: { battlecry: [{ op: 'heal', target: 'friendly_hero', amount: 2 }] }
+    },
+    {
+      id: 'c332', name: '齒輪大師', cost: 1, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 1, health: 2, keywords: [],
+      text: '戰吼：若你場上有機械，獲得 +2 攻擊力。', artTheme: 'gnome_gear',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'has_mech',
+          then: [{ op: 'buff', target: 'self', atk: 2, hp: 0 }]
+        }]
+      }
+    },
+    {
+      id: 'c333', name: '翡翠幼蟲', cost: 1, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 1, health: 2, keywords: ['poisonous'],
+      text: '劇毒', artTheme: 'scarab'
+    },
+    {
+      id: 'c334', name: '探險協會芬利', cost: 1, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'murloc', attack: 1, health: 3, keywords: [],
+      text: '戰吼：抽一張牌，並獲得 2 點護甲值。', artTheme: 'explorer',
+      effects: {
+        battlecry: [
+          { op: 'draw', count: 1 },
+          { op: 'gain_armor', amount: 2 }
+        ]
+      }
+    },
+
+    // --- 2 費 (13 張: c335 - c347) ---
+    {
+      id: 'c335', name: '鬼靈爬行者', cost: 2, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 1, health: 2, keywords: [],
+      text: '死亡之聲：召喚兩隻 1/1 的鬼靈蜘蛛。', artTheme: 'spider',
+      effects: { deathrattle: [{ op: 'summon', cardId: 't_spectral_spider', count: 2 }] }
+    },
+    {
+      id: 'c336', name: '吵吵機器人', cost: 2, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'mech', attack: 1, health: 2, keywords: ['taunt', 'divineShield'],
+      text: '嘲諷、聖盾術', artTheme: 'annoyotron'
+    },
+    {
+      id: 'c337', name: '機械躍遷者', cost: 2, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'mech', attack: 2, health: 3, keywords: [],
+      text: '你的機械牌消耗減少 (1) 點。', artTheme: 'shredder',
+      effects: { aura: { scope: 'mechs_cost', costDelta: -1 } }
+    },
+    {
+      id: 'c338', name: '瘋狂投彈者', cost: 2, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 3, health: 2, keywords: [],
+      text: '戰吼：造成 3 點傷害，隨機分配給所有其他角色。', artTheme: 'boombots',
+      effects: { battlecry: [{ op: 'missiles', target: 'all_other_characters', count: 3 }] }
+    },
+    {
+      id: 'c339', name: '瘋狂鍊金師', cost: 2, class: 'neutral', type: 'minion', rarity: 'rare',
+      attack: 2, health: 2, keywords: [], targetType: 'any_minion',
+      text: '戰吼：使一個手下的攻擊力與生命值互換。', artTheme: 'alchemist',
+      effects: { battlecry: [{ op: 'swap_atk_hp', target: 'selected' }] }
+    },
+    {
+      id: 'c340', name: '蛛魔之卵', cost: 2, class: 'neutral', type: 'minion', rarity: 'rare',
+      attack: 0, health: 2, keywords: [],
+      text: '死亡之聲：召喚一個 4/4 的蛛魔戰士。', artTheme: 'scarab',
+      effects: { deathrattle: [{ op: 'summon', cardId: 't_nerubian', count: 1 }] }
+    },
+    {
+      id: 'c341', name: '火焰雜耍者', cost: 2, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 2, health: 3, keywords: [],
+      text: '戰吼：隨機對一個敵人造成 1 點傷害。', artTheme: 'phoenix',
+      effects: { battlecry: [{ op: 'damage', target: 'random_enemy', amount: 1 }] }
+    },
+    {
+      id: 'c342', name: '寶石甲蟲', cost: 2, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 1, health: 1, keywords: [],
+      text: '戰吼：隨機將一張手下牌置入你的手牌，其消耗減少 (1) 點。', artTheme: 'scarab',
+      effects: { battlecry: [{ op: 'add_random_card', pool: 'all', count: 1, costMod: -1 }] }
+    },
+    {
+      id: 'c343', name: '虛空幽龍史學家', cost: 2, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 1, health: 3, keywords: [],
+      text: '戰吼：若你手牌中有龍類，隨機將一張龍類牌置入你的手牌。', artTheme: 'explorer',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'holding_dragon',
+          then: [{ op: 'add_random_card', pool: 'dragon', count: 1 }]
+        }]
+      }
+    },
+    {
+      id: 'c344', name: '血帆襲擊者', cost: 2, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'pirate', attack: 2, health: 3, keywords: [],
+      text: '戰吼：若你裝備著武器，獲得 +2 攻擊力。', artTheme: 'buccaneer',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'has_weapon',
+          then: [{ op: 'buff', target: 'self', atk: 2, hp: 0 }]
+        }]
+      }
+    },
+    {
+      id: 'c345', name: '狂野炎術師', cost: 2, class: 'neutral', type: 'minion', rarity: 'rare',
+      attack: 3, health: 2, keywords: [],
+      text: '每當你施放一個法術，對所有手下造成 1 點傷害。', artTheme: 'lava_burst',
+      effects: {
+        trigger: { event: 'spell_cast_friendly', effects: [{ op: 'damage', target: 'all_minions', amount: 1 }] }
+      }
+    },
+    {
+      id: 'c346', name: '血法師薩爾諾斯', cost: 2, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'undead', attack: 1, health: 1, spellDamage: 1, keywords: [],
+      text: '法術傷害 +1。死亡之聲：抽一張牌。', artTheme: 'lich',
+      effects: { deathrattle: [{ op: 'draw', count: 1 }] }
+    },
+    {
+      id: 'c347', name: '米歐浩斯・法力風暴', cost: 2, class: 'neutral', type: 'minion', rarity: 'legendary',
+      attack: 4, health: 4, keywords: [],
+      text: '高體質魯莽地精魔導師。', artTheme: 'mage_scholar'
+    },
+
+    // --- 3 費 (13 張: c348 - c360) ---
+    {
+      id: 'c348', name: '鮮血聖殿騎士', cost: 3, class: 'neutral', type: 'minion', rarity: 'epic',
+      attack: 3, health: 3, keywords: [],
+      text: '戰吼：所有手下失去聖盾術。每有一個手下失去聖盾術，便獲得 +3/+3。', artTheme: 'blood_knight',
+      effects: { battlecry: [{ op: 'blood_knight' }] }
+    },
+    {
+      id: 'c349', name: '大地之環先知', cost: 3, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 3, health: 3, keywords: [], targetType: 'any_character',
+      text: '戰吼：恢復 3 點生命值。', artTheme: 'ancestral',
+      effects: { battlecry: [{ op: 'heal', target: 'selected', amount: 3 }] }
+    },
+    {
+      id: 'c350', name: '黑翼技師', cost: 3, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 2, health: 4, keywords: [],
+      text: '戰吼：若你手牌中有龍類，獲得 +1/+1。', artTheme: 'alchemist',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'holding_dragon',
+          then: [{ op: 'buff', target: 'self', atk: 1, hp: 1 }]
+        }]
+      }
+    },
+    {
+      id: 'c351', name: '工匠鎮技師', cost: 3, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 3, health: 3, keywords: [],
+      text: '戰吼：若你場上有機械，獲得 +1/+1 並抽一張牌。', artTheme: 'shredder',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'has_mech',
+          then: [
+            { op: 'buff', target: 'self', atk: 1, hp: 1 },
+            { op: 'draw', count: 1 }
+          ]
+        }]
+      }
+    },
+    {
+      id: 'c352', name: '蜘蛛坦克', cost: 3, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'mech', attack: 3, health: 4, keywords: [], text: '', artTheme: 'siege_tank'
+    },
+    {
+      id: 'c353', name: '銀色騎手', cost: 3, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 2, health: 1, keywords: ['charge', 'divineShield'],
+      text: '衝鋒、聖盾術', artTheme: 'jouster'
+    },
+    {
+      id: 'c354', name: '血色十字軍戰士', cost: 3, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 3, health: 1, keywords: ['divineShield'],
+      text: '聖盾術', artTheme: 'blood_knight'
+    },
+    {
+      id: 'c355', name: '寒光先知', cost: 3, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'murloc', attack: 2, health: 3, keywords: [],
+      text: '戰吼：賦予你的其他魚人 +2 生命值。', artTheme: 'murloc_king',
+      effects: { battlecry: [{ op: 'buff', target: 'other_friendly_minions', atk: 0, hp: 2 }] }
+    },
+    {
+      id: 'c356', name: '死亡領主', cost: 3, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'undead', attack: 2, health: 8, keywords: ['taunt'],
+      text: '嘲諷。死亡之聲：為敵方召喚一個 2/2 的王城侍從。', artTheme: 'deathlord',
+      effects: { deathrattle: [{ op: 'summon', side: 'enemy', cardId: 't_squire', count: 1 }] }
+    },
+    {
+      id: 'c357', name: '王牌獵人', cost: 3, class: 'neutral', type: 'minion', rarity: 'epic',
+      attack: 4, health: 2, keywords: [], targetType: 'attack_ge_5_enemy_minion',
+      text: '戰吼：消滅一個攻擊力大於或等於 5 的敵方手下。', artTheme: 'big_game_hunter',
+      effects: { battlecry: [{ op: 'destroy', target: 'selected' }] }
+    },
+    {
+      id: 'c358', name: '血帆教徒', cost: 3, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'pirate', attack: 3, health: 4, keywords: [],
+      text: '戰吼：若你場上有其他海盜，賦予你的武器 +1/+1。', artTheme: 'buccaneer',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'has_pirate',
+          then: [{ op: 'buff', target: 'friendly_weapon', atk: 1, hp: 1 }]
+        }]
+      }
+    },
+    {
+      id: 'c359', name: '奧術傀儡', cost: 3, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'mech', attack: 4, health: 4, keywords: ['rush'],
+      text: '突襲', artTheme: 'arcane_armor'
+    },
+    {
+      id: 'c360', name: '叢林巨猿穆克拉', cost: 3, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'beast', attack: 5, health: 5, keywords: [],
+      text: '擁有壓倒性體質的叢林霸主。', artTheme: 'gorilla'
+    },
+
+    // --- 4 費 (12 張: c361 - c372) ---
+    {
+      id: 'c361', name: '恐怖海盜', cost: 4, class: 'neutral', type: 'minion', rarity: 'common',
+      dynamicCost: 'dread_corsair',
+      tribe: 'pirate', attack: 3, health: 3, keywords: ['taunt'],
+      text: '嘲諷。你的武器每有 1 點攻擊力，此牌消耗減少 (1) 點。', artTheme: 'pirate_captain'
+    },
+    {
+      id: 'c362', name: '載人收割機', cost: 4, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'mech', attack: 4, health: 3, keywords: [],
+      text: '死亡之聲：隨機召喚一個 2 費基礎手下（迅猛龍、鱷魚或學徒）。', artTheme: 'shredder',
+      effects: { deathrattle: [{ op: 'summon_random', pool: ['c142', 'c143', 'c146', 'c148'], count: 1 }] }
+    },
+    {
+      id: 'c363', name: '暮光守護者', cost: 4, class: 'neutral', type: 'minion', rarity: 'epic',
+      tribe: 'dragon', attack: 2, health: 6, keywords: [],
+      text: '戰吼：若你手牌中有龍類，獲得 +1 攻擊力與嘲諷。', artTheme: 'twilight_drake',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'holding_dragon',
+          then: [{ op: 'buff', target: 'self', atk: 1, hp: 0, keywords: ['taunt'] }]
+        }]
+      }
+    },
+    {
+      id: 'c364', name: '零食商販', cost: 4, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 3, health: 5, keywords: [],
+      text: '戰吼：為雙方英雄各恢復 4 點生命值。', artTheme: 'brewmaster',
+      effects: {
+        battlecry: [
+          { op: 'heal', target: 'friendly_hero', amount: 4 },
+          { op: 'heal', target: 'enemy_hero', amount: 4 }
+        ]
+      }
+    },
+    {
+      id: 'c365', name: '施法者克星機甲', cost: 4, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'mech', attack: 2, health: 5, keywords: ['taunt', 'elusive'],
+      text: '嘲諷、魔免（無法成為法術或英雄技能的目標）。', artTheme: 'arcane_armor'
+    },
+    {
+      id: 'c366', name: '機械強化機器人', cost: 4, class: 'neutral', type: 'minion', rarity: 'epic',
+      tribe: 'mech', attack: 3, health: 2, keywords: [],
+      text: '戰吼：賦予你的其他手下嘲諷與聖盾術。', artTheme: 'annoyotron',
+      effects: { battlecry: [{ op: 'buff', target: 'other_friendly_minions', atk: 0, hp: 0, keywords: ['taunt', 'divineShield'] }] }
+    },
+    {
+      id: 'c367', name: '阿努比斯哨兵', cost: 4, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'undead', attack: 4, health: 4, keywords: [],
+      text: '死亡之聲：隨機賦予一個友方手下 +3/+3。', artTheme: 'scarab',
+      effects: { deathrattle: [{ op: 'buff', target: 'random_friendly_minion', atk: 3, hp: 3 }] }
+    },
+    {
+      id: 'c368', name: '秘法吞噬者', cost: 4, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'elemental', attack: 2, health: 4, keywords: [],
+      text: '每當你施放一個法術，獲得 +1/+1。', artTheme: 'portal',
+      effects: {
+        trigger: { event: 'spell_cast_friendly', effects: [{ op: 'buff', target: 'self', atk: 1, hp: 1 }] }
+      }
+    },
+    {
+      id: 'c369', name: '矮人攻城戰車', cost: 4, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'mech', attack: 3, health: 4, keywords: [],
+      text: '在你的回合結束時，隨機對一個敵方手下造成 2 點傷害。', artTheme: 'siege_tank',
+      effects: { turnEnd: [{ op: 'damage', target: 'random_enemy_minion', amount: 2 }] }
+    },
+    {
+      id: 'c370', name: '銀白神官戰馬', cost: 4, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 2, health: 2, keywords: ['charge', 'lifesteal'],
+      text: '衝鋒、生命竊取', artTheme: 'griffin'
+    },
+    {
+      id: 'c371', name: '探險家伊莉絲', cost: 4, class: 'neutral', type: 'minion', rarity: 'legendary',
+      attack: 3, health: 5, keywords: [],
+      text: '戰吼：隨機將一張傳說手下置入你的手牌。', artTheme: 'explorer',
+      effects: { battlecry: [{ op: 'add_random_card', pool: 'legendary', count: 1 }] }
+    },
+    {
+      id: 'c372', name: '魚人霸主老瞎眼', cost: 4, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'murloc', attack: 2, health: 4, keywords: ['charge'],
+      text: '衝鋒。你的其他魚人獲得 +1/+1。', artTheme: 'murloc_king',
+      effects: { aura: { scope: 'friendly_murlocs', atk: 1, hp: 1 } }
+    },
+
+    // --- 5 費 (11 張: c373 - c383) ---
+    {
+      id: 'c373', name: '淤泥噴射者', cost: 5, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'undead', attack: 3, health: 5, keywords: ['taunt'],
+      text: '嘲諷。死亡之聲：召喚一個 1/2 並具有嘲諷的腐臭軟泥。', artTheme: 'abomination',
+      effects: { deathrattle: [{ op: 'summon', cardId: 't_slime', count: 1 }] }
+    },
+    {
+      id: 'c374', name: '骨董治療機器人', cost: 5, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'mech', attack: 3, health: 3, keywords: [],
+      text: '戰吼：為你的英雄恢復 8 點生命值。', artTheme: 'annoyotron',
+      effects: { battlecry: [{ op: 'heal', target: 'friendly_hero', amount: 8 }] }
+    },
+    {
+      id: 'c375', name: '黑翼腐蝕者', cost: 5, class: 'neutral', type: 'minion', rarity: 'common',
+      attack: 5, health: 4, keywords: [], targetType: 'any_character',
+      text: '戰吼：若你手牌中有龍類，造成 3 點傷害。', artTheme: 'dragon',
+      effects: {
+        battlecry: [{
+          op: 'conditional', cond: 'holding_dragon',
+          then: [{ op: 'damage', target: 'selected', amount: 3 }]
+        }]
+      }
+    },
+    {
+      id: 'c376', name: '無面操縱者', cost: 5, class: 'neutral', type: 'minion', rarity: 'epic',
+      attack: 3, health: 3, keywords: [], targetType: 'any_minion',
+      text: '戰吼：選擇一個手下，變形為該手下的完整複製體。', artTheme: 'faceless',
+      effects: { battlecry: [{ op: 'faceless_copy', target: 'selected' }] }
+    },
+    {
+      id: 'c377', name: '暴風獅鷲騎士', cost: 5, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 4, health: 4, keywords: ['rush', 'windfury'],
+      text: '突襲、風怒', artTheme: 'griffin'
+    },
+    {
+      id: 'c378', name: '爆破攻城手', cost: 5, class: 'neutral', type: 'minion', rarity: 'rare',
+      attack: 4, health: 4, keywords: [],
+      text: '戰吼：隨機對敵人發射 4 枚 1 點傷害的炸彈。', artTheme: 'boombots',
+      effects: { battlecry: [{ op: 'missiles', target: 'all_enemies', count: 4 }] }
+    },
+    {
+      id: 'c379', name: '恐怖奴隸戰士', cost: 5, class: 'neutral', type: 'minion', rarity: 'rare',
+      attack: 3, health: 3, keywords: [],
+      text: '每當此手下受到傷害且未死亡，召喚一個 2/2 的王城侍從。', artTheme: 'brawl',
+      effects: {
+        trigger: { event: 'self_damaged', effects: [{ op: 'summon', cardId: 't_squire', count: 1 }] }
+      }
+    },
+    {
+      id: 'c380', name: '鳳凰神鳥', cost: 5, class: 'neutral', type: 'minion', rarity: 'rare',
+      tribe: 'elemental', attack: 4, health: 4, keywords: [], targetType: 'any_character',
+      text: '戰吼：造成 2 點傷害。', artTheme: 'phoenix',
+      effects: { battlecry: [{ op: 'damage', target: 'selected', amount: 2 }] }
+    },
+    {
+      id: 'c381', name: '綠皮船長', cost: 5, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'pirate', attack: 5, health: 4, keywords: [],
+      text: '戰吼：賦予你的武器 +1/+1。', artTheme: 'pirate_captain',
+      effects: { battlecry: [{ op: 'buff', target: 'friendly_weapon', atk: 1, hp: 1 }] }
+    },
+    {
+      id: 'c382', name: '哈里遜・瓊斯', cost: 5, class: 'neutral', type: 'minion', rarity: 'legendary',
+      attack: 5, health: 4, keywords: [],
+      text: '戰吼：摧毀對手的武器，並抽等同於其耐久度數量的牌。', artTheme: 'explorer',
+      effects: { battlecry: [{ op: 'harrison' }] }
+    },
+    {
+      id: 'c383', name: '蘑菇霸主洛歐塞布', cost: 5, class: 'neutral', type: 'minion', rarity: 'legendary',
+      attack: 5, health: 5, keywords: ['taunt'],
+      text: '嘲諷。戰吼：獲得 4 點護甲值。', artTheme: 'ooze',
+      effects: { battlecry: [{ op: 'gain_armor', amount: 4 }] }
+    },
+
+    // --- 6 費 (7 張: c384 - c390) ---
+    {
+      id: 'c384', name: '索瑞森大帝', cost: 6, class: 'neutral', type: 'minion', rarity: 'legendary',
+      attack: 5, health: 5, keywords: [],
+      text: '在你的回合結束時，使你所有手牌的法力消耗減少 (1) 點。', artTheme: 'thaurissan',
+      effects: { turnEnd: [{ op: 'reduce_hand_cost', cardType: 'all', delta: -1 }] }
+    },
+    {
+      id: 'c385', name: '希瓦娜斯・風行者', cost: 6, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'undead', attack: 5, health: 5, keywords: [],
+      text: '死亡之聲：隨機取得一個敵方手下的控制權。', artTheme: 'sylvanas',
+      effects: { deathrattle: [{ op: 'mind_control', target: 'random_enemy_minion' }] }
+    },
+    {
+      id: 'c386', name: '凱恩・血蹄', cost: 6, class: 'neutral', type: 'minion', rarity: 'legendary',
+      attack: 4, health: 5, keywords: [],
+      text: '死亡之聲：召喚一個 4/5 的貝恩・血蹄。', artTheme: 'orc_warrior',
+      effects: { deathrattle: [{ op: 'summon', cardId: 't_baine', count: 1 }] }
+    },
+    {
+      id: 'c387', name: '載人飛天魔像', cost: 6, class: 'neutral', type: 'minion', rarity: 'epic',
+      tribe: 'mech', attack: 6, health: 4, keywords: [],
+      text: '死亡之聲：隨機召喚一個 4 費手下（雪人、森金或收割機）。', artTheme: 'shredder',
+      effects: { deathrattle: [{ op: 'summon_random', pool: ['c170', 'c171', 'c362'], count: 1 }] }
+    },
+    {
+      id: 'c388', name: '火山幼龍', cost: 6, class: 'neutral', type: 'minion', rarity: 'common',
+      dynamicCost: 'died_this_turn',
+      tribe: 'dragon', attack: 6, health: 4, keywords: [],
+      text: '本回合每有一個手下死亡，此牌消耗減少 (1) 點。', artTheme: 'dragon'
+    },
+    {
+      id: 'c389', name: '龍人巫師', cost: 6, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'dragon', attack: 6, health: 6, spellDamage: 1, keywords: [],
+      text: '法術傷害 +1', artTheme: 'malygos'
+    },
+    {
+      id: 'c390', name: '雙頭食人魔導師', cost: 6, class: 'neutral', type: 'minion', rarity: 'rare',
+      attack: 5, health: 6, spellDamage: 2, keywords: [],
+      text: '法術傷害 +2', artTheme: 'ogre_magi'
+    },
+
+    // --- 7-12 費史詩與傳說巨獸 (10 張: c391 - c400) ---
+    {
+      id: 'c391', name: '砰砰博士', cost: 7, class: 'neutral', type: 'minion', rarity: 'legendary',
+      attack: 7, health: 7, keywords: [],
+      text: '戰吼：召喚兩個 1/1 的砰砰機器人。（警告：機器人隨時可能爆炸！）', artTheme: 'boombots',
+      effects: { battlecry: [{ op: 'summon', cardId: 't_boom_bot', count: 2 }] }
+    },
+    {
+      id: 'c392', name: '巫妖領主克爾蘇加德', cost: 8, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'undead', attack: 6, health: 8, keywords: [],
+      text: '在你的回合結束時，隨機復活一個本局死亡的友方手下。', artTheme: 'lich',
+      effects: { turnEnd: [{ op: 'resurrect_friendly', count: 1 }] }
+    },
+    {
+      id: 'c393', name: '北海深淵海怪', cost: 9, class: 'neutral', type: 'minion', rarity: 'common',
+      tribe: 'beast', attack: 9, health: 7, keywords: [], targetType: 'any_character',
+      text: '戰吼：造成 4 點傷害。', artTheme: 'kraken',
+      effects: { battlecry: [{ op: 'damage', target: 'selected', amount: 4 }] }
+    },
+    {
+      id: 'c394', name: '綠龍女王伊瑟拉', cost: 9, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'dragon', attack: 4, health: 12, keywords: [],
+      text: '在你的回合結束時，隨機將一張強大的翡翠夢境卡置入你的手牌。', artTheme: 'ysera',
+      effects: { turnEnd: [{ op: 'add_random_card', pool: 'dream_card', count: 1 }] }
+    },
+    {
+      id: 'c395', name: '藍龍之王瑪里苟斯', cost: 9, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'dragon', attack: 4, health: 12, spellDamage: 5, keywords: [],
+      text: '法術傷害 +5', artTheme: 'malygos'
+    },
+    {
+      id: 'c396', name: '時光之王諾茲多姆', cost: 9, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'dragon', attack: 8, health: 8, keywords: ['rush'],
+      text: '突襲。戰吼：雙方各自抽一張牌。', artTheme: 'nozdormu',
+      effects: { battlecry: [{ op: 'draw', count: 1 }] }
+    },
+    {
+      id: 'c397', name: '黑龍王子奈法利安', cost: 9, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'dragon', attack: 8, health: 8, keywords: [],
+      text: '戰吼：隨機將 2 張對手職業的法術牌置入你的手牌。', artTheme: 'deathwing',
+      effects: { battlecry: [{ op: 'add_random_card', pool: 'enemy_class_spell', count: 2 }] }
+    },
+    {
+      id: 'c398', name: '遠古海巨人', cost: 10, class: 'neutral', type: 'minion', rarity: 'epic',
+      dynamicCost: 'sea_giant',
+      attack: 8, health: 8, keywords: [],
+      text: '戰場上每有一個手下，此牌的法力消耗便減少 (1) 點。', artTheme: 'sea_giant'
+    },
+    {
+      id: 'c399', name: '地核熔岩巨人', cost: 12, class: 'neutral', type: 'minion', rarity: 'epic',
+      dynamicCost: 'molten_giant',
+      tribe: 'elemental', attack: 8, health: 8, keywords: [],
+      text: '你的英雄每受到 1 點傷害，此牌的法力消耗便減少 (1) 點。', artTheme: 'molten_giant'
+    },
+    {
+      id: 'c400', name: '滅世者死亡之翼', cost: 10, class: 'neutral', type: 'minion', rarity: 'legendary',
+      tribe: 'dragon', attack: 12, health: 12, keywords: [],
+      text: '戰吼：消滅所有其他手下，並棄掉你的所有手牌。', artTheme: 'deathwing',
+      effects: {
+        battlecry: [
+          { op: 'destroy', target: 'all_other_minions' },
+          { op: 'discard_all' }
+        ]
+      }
     }
   ];
 
@@ -1776,84 +3308,84 @@
   // ============================================================================
   const STARTER_DECK_RECIPES = {
     mage: {
-      name: '肯瑞托元素法師',
+      name: '肯瑞托火妖法師',
       cards: [
         'c001', 'c001', 'c003', 'c003', 'c004', 'c004', 'c006', 'c006',
-        'c007', 'c007', 'c009', 'c011', 'c011', 'c012', 'c012', 'c013',
-        'c013', 'c014', 'c014', 'c141', 'c145', 'c146', 'c146', 'c170',
-        'c170', 'c171', 'c180', 'c189', 'c189', 'c197'
+        'c202', 'c204', 'c007', 'c007', 'c206', 'c208', 'c208', 'c011',
+        'c012', 'c012', 'c013', 'c013', 'c209', 'c211', 'c014', 'c213',
+        'c214', 'c346', 'c362', 'c189', 'c384', 'c391'
       ]
     },
     warrior: {
-      name: '戰歌狂暴戰士',
+      name: '血吼控制戰士',
       cards: [
-        'c015', 'c016', 'c016', 'c018', 'c018', 'c020', 'c021', 'c021',
-        'c022', 'c022', 'c023', 'c023', 'c024', 'c024', 'c025', 'c025',
-        'c026', 'c027', 'c028', 'c141', 'c147', 'c156', 'c160', 'c160',
-        'c166', 'c170', 'c171', 'c174', 'c189', 'c192'
+        'c015', 'c016', 'c016', 'c018', 'c018', 'c219', 'c219', 'c021',
+        'c022', 'c022', 'c023', 'c023', 'c024', 'c220', 'c222', 'c222',
+        'c025', 'c224', 'c225', 'c226', 'c227', 'c028', 'c228', 'c160',
+        'c160', 'c362', 'c373', 'c385', 'c391', 'c199'
       ]
     },
     hunter: {
-      name: '雷克薩野獸獵人',
+      name: '荒野獸王獵人',
       cards: [
-        'c029', 'c029', 'c030', 'c031', 'c031', 'c032', 'c033', 'c035',
+        'c029', 'c229', 'c230', 'c230', 'c032', 'c033', 'c233', 'c234',
         'c035', 'c036', 'c036', 'c037', 'c037', 'c038', 'c039', 'c040',
-        'c040', 'c041', 'c042', 'c042', 'c130', 'c142', 'c142', 'c143',
-        'c143', 'c150', 'c150', 'c153', 'c162', 'c187'
+        'c040', 'c237', 'c238', 'c042', 'c042', 'c240', 'c242', 'c335',
+        'c335', 'c142', 'c150', 'c153', 'c362', 'c391'
       ]
     },
     paladin: {
-      name: '白銀之手聖騎士',
+      name: '灰燼聖盾騎士',
       cards: [
-        'c043', 'c044', 'c045', 'c046', 'c047', 'c049', 'c051', 'c051',
-        'c052', 'c052', 'c053', 'c053', 'c054', 'c054', 'c055', 'c056',
-        'c132', 'c132', 'c141', 'c151', 'c156', 'c156', 'c159', 'c170',
-        'c174', 'c175', 'c184', 'c189', 'c191', 'c197'
+        'c043', 'c046', 'c245', 'c246', 'c246', 'c049', 'c051', 'c051',
+        'c247', 'c247', 'c052', 'c052', 'c053', 'c053', 'c054', 'c249',
+        'c252', 'c253', 'c254', 'c255', 'c256', 'c132', 'c336', 'c151',
+        'c348', 'c362', 'c373', 'c374', 'c385', 'c391'
       ]
     },
     priest: {
-      name: '聖光心火牧師',
+      name: '龍眠復活牧師',
       cards: [
-        'c057', 'c059', 'c059', 'c060', 'c060', 'c061', 'c061', 'c063',
-        'c063', 'c064', 'c065', 'c066', 'c066', 'c067', 'c068', 'c068',
-        'c069', 'c070', 'c141', 'c143', 'c156', 'c170', 'c170', 'c171',
-        'c171', 'c177', 'c183', 'c185', 'c189', 'c192'
+        'c059', 'c059', 'c060', 'c060', 'c258', 'c259', 'c259', 'c063',
+        'c063', 'c066', 'c066', 'c260', 'c261', 'c262', 'c264', 'c068',
+        'c266', 'c268', 'c269', 'c270', 'c070', 'c343', 'c350', 'c363',
+        'c363', 'c189', 'c189', 'c375', 'c375', 'c394'
       ]
     },
     rogue: {
-      name: '暗影連擊盜賊',
+      name: '奇蹟連擊盜賊',
       cards: [
-        'c071', 'c071', 'c072', 'c073', 'c073', 'c074', 'c075', 'c075',
-        'c076', 'c076', 'c077', 'c077', 'c079', 'c080', 'c080', 'c081',
-        'c082', 'c083', 'c084', 'c132', 'c134', 'c140', 'c147', 'c147',
-        'c152', 'c159', 'c173', 'c174', 'c189', 'c189'
+        'c071', 'c071', 'c072', 'c271', 'c073', 'c073', 'c074', 'c272',
+        'c272', 'c075', 'c076', 'c076', 'c077', 'c077', 'c273', 'c275',
+        'c079', 'c080', 'c080', 'c277', 'c278', 'c278', 'c280', 'c084',
+        'c284', 'c346', 'c147', 'c189', 'c189', 'c384'
       ]
     },
     shaman: {
-      name: '元素圖騰薩滿',
+      name: '風領主超載薩滿',
       cards: [
-        'c086', 'c086', 'c087', 'c087', 'c088', 'c088', 'c089', 'c089',
-        'c091', 'c091', 'c092', 'c092', 'c093', 'c094', 'c095', 'c095',
-        'c096', 'c097', 'c098', 'c098', 'c132', 'c141', 'c150', 'c156',
-        'c159', 'c170', 'c175', 'c184', 'c189', 'c196'
+        'c086', 'c087', 'c087', 'c286', 'c286', 'c088', 'c089', 'c288',
+        'c289', 'c289', 'c290', 'c091', 'c091', 'c092', 'c092', 'c093',
+        'c094', 'c291', 'c293', 'c294', 'c295', 'c096', 'c097', 'c098',
+        'c098', 'c298', 'c341', 'c362', 'c189', 'c391'
       ]
     },
     warlock: {
-      name: '惡魔動物園術士',
+      name: '惡魔術士王朝',
       cards: [
-        'c099', 'c099', 'c100', 'c100', 'c101', 'c101', 'c102', 'c102',
-        'c103', 'c105', 'c106', 'c106', 'c107', 'c109', 'c109', 'c110',
-        'c111', 'c132', 'c132', 'c134', 'c134', 'c150', 'c150', 'c151',
-        'c151', 'c156', 'c159', 'c159', 'c174', 'c175'
+        'c099', 'c299', 'c100', 'c101', 'c101', 'c102', 'c102', 'c300',
+        'c300', 'c301', 'c106', 'c106', 'c107', 'c304', 'c305', 'c305',
+        'c307', 'c109', 'c110', 'c310', 'c311', 'c312', 'c150', 'c151',
+        'c335', 'c340', 'c174', 'c175', 'c373', 'c399'
       ]
     },
     druid: {
-      name: '野性跳費德魯伊',
+      name: '塞納留斯古樹德',
       cards: [
-        'c113', 'c113', 'c115', 'c116', 'c117', 'c117', 'c118', 'c119',
-        'c119', 'c120', 'c122', 'c122', 'c123', 'c123', 'c124', 'c124',
-        'c125', 'c126', 'c126', 'c141', 'c147', 'c159', 'c170', 'c171',
-        'c171', 'c189', 'c189', 'c192', 'c194', 'c199'
+        'c113', 'c113', 'c313', 'c117', 'c117', 'c315', 'c118', 'c119',
+        'c119', 'c317', 'c120', 'c122', 'c122', 'c123', 'c319', 'c124',
+        'c124', 'c125', 'c321', 'c323', 'c324', 'c325', 'c126', 'c326',
+        'c362', 'c189', 'c373', 'c384', 'c391', 'c394'
       ]
     }
   };

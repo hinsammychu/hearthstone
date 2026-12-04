@@ -16,7 +16,24 @@
     return h >>> 0;
   }
 
-  // 依據卡牌主題、英雄技能、種族、類型與職業對應至精繪奇幻油畫圖檔
+  const DIRECT_ART_THEMES = new Set([
+    'alakir', 'alchemist', 'ancestral', 'annoyotron', 'antonidas', 'arcane_armor', 'ashbringer',
+    'bear_lion', 'big_game_hunter', 'blood_knight', 'boar_kodo', 'boombots', 'brawl', 'buccaneer',
+    'cenarius', 'coin_treasure', 'cultist', 'deathlord', 'deathwing', 'demon', 'dragon', 'dryad',
+    'earth_elemental', 'explorer', 'faceless', 'fire_elemental', 'gorehowl', 'griffin',
+    'healer_priestess', 'imp_portal', 'jouster', 'king_krush', 'kingsbane', 'knight', 'kraken',
+    'lava_burst', 'lich', 'lightbomb', 'mage_scholar', 'malganis', 'malygos', 'mech',
+    'molten_giant', 'murloc', 'nozdormu', 'ogre_magi', 'orc_berserker', 'panther_raptor',
+    'phoenix', 'pirate', 'portal', 'rhino', 'rogue_assassin', 'scarab', 'sea_giant',
+    'secret_rune', 'shadowflame', 'sheep_wisp', 'shield_armor', 'shredder', 'siege_tank',
+    'snake_frog', 'spell_arcane', 'spell_fire', 'spell_frost', 'spell_holy', 'spell_lightning',
+    'spell_nature', 'spell_shadow', 'spider', 'starfall', 'sylvanas', 'thaurissan', 'tirion',
+    'totem', 'treant', 'turtle_croc', 'undead', 'valkyr', 'vancleef', 'weapon_axe',
+    'weapon_bow', 'weapon_dagger', 'weapon_hammer', 'weapon_sword', 'wizard_staff', 'wolf',
+    'yeti_ogre', 'ysera'
+  ]);
+
+  // 依據卡牌主題、英雄技能、種族、類型與職業對應至 100 幅精繪奇幻油畫圖檔
   function resolveArtworkFile(card) {
     const id = card.id || '';
     const t = (card.artTheme || '').toLowerCase();
@@ -34,6 +51,9 @@
     if (id === 'hp_shaman') return 'art_totem.jpg';
     if (id === 'hp_warlock') return 'art_spell_shadow.jpg';
     if (id === 'hp_druid') return 'art_bear_lion.jpg';
+
+    // 若主題直接命中專屬原畫檔名則優先採用
+    if (DIRECT_ART_THEMES.has(t)) return `art_${t}.jpg`;
 
     // 特殊主題優先精準配對
     if (/coin|treasure/.test(t)) return 'art_coin_treasure.jpg';

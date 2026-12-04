@@ -13,16 +13,25 @@
     if (cardDef && cardDef.id === 'c200') return 'alexstrasza';
 
     for (const e of effects) {
-      if (['damage', 'destroy', 'transform', 'silence', 'freeze', 'mind_control', 'swipe', 'mortal_coil'].includes(e.op)) {
+      if (['damage', 'random_range_damage', 'destroy', 'transform', 'silence', 'freeze', 'mind_control', 'swipe', 'mortal_coil'].includes(e.op)) {
         return 'hostile';
+      }
+      if (e.op === 'faceless_copy' || e.op === 'copy_minion') {
+        return 'copy_best';
+      }
+      if (e.op === 'shadowflame') {
+        return 'shadowflame';
+      }
+      if (e.op === 'swap_atk_hp') {
+        return 'swap_stats';
       }
       if (e.op === 'set_stats') {
         if (e.atk === 1 || e.hp === 1) return 'hostile';
       }
       if (e.op === 'return_to_hand') {
-        return cardDef && cardDef.id === 'c077' ? 'hostile' : 'bounce_friendly';
+        return cardDef && (cardDef.id === 'c077' || cardDef.targetType === 'enemy_minion') ? 'hostile' : 'bounce_friendly';
       }
-      if (['heal', 'buff', 'double_health', 'inner_fire'].includes(e.op)) {
+      if (['heal', 'buff', 'double_health', 'inner_fire', 'grant_resummon_dr'].includes(e.op)) {
         return 'friendly';
       }
     }
@@ -114,6 +123,53 @@
         }
       }
       return bestScore > 0 ? best : null;
+    }
+
+    if (intent === 'copy_best') {
+      let best = null;
+      let bestScore = 6.5;
+      for (const t of validTargets) {
+        if (t.kind === 'minion') {
+          const m = engine.findMinion(t.uid);
+          if (!m) continue;
+          const sc = evaluateMinionThreat(engine, m);
+          if (sc > bestScore) { bestScore = sc; best = t; }
+        }
+      }
+      return best;
+    }
+
+    if (intent === 'shadowflame') {
+      if (enemy.board.length < 2) return null;
+      let best = null;
+      let bestGain = 3;
+      for (const t of validTargets) {
+        if (t.kind === 'minion' && t.player === aiIdx) {
+          const m = engine.findMinion(t.uid);
+          if (!m) continue;
+          const pwr = engine.getMinionAttack(m) + spellBonus;
+          const killedVal = enemy.board.reduce((s, em) => (em.hp <= pwr ? s + evaluateMinionThreat(engine, em) : s + pwr), 0);
+          const gain = killedVal - evaluateMinionThreat(engine, m);
+          if (gain > bestGain) { bestGain = gain; best = t; }
+        }
+      }
+      return best;
+    }
+
+    if (intent === 'swap_stats') {
+      for (const t of validTargets) {
+        if (t.kind === 'minion' && t.player === enemyIdx) {
+          const m = engine.findMinion(t.uid);
+          if (m && engine.getMinionAttack(m) === 0) return t; // 直接秒殺 0 攻圖騰/手下！
+        }
+      }
+      for (const t of validTargets) {
+        if (t.kind === 'minion' && t.player === aiIdx) {
+          const m = engine.findMinion(t.uid);
+          if (m && m.hp - engine.getMinionAttack(m) >= 3 && engine.canAttackerSwing(t).ok) return t;
+        }
+      }
+      return validTargets[0] || null;
     }
 
     if (intent === 'friendly') {
@@ -286,12 +342,18 @@
       return killsEnemy || buffsOwn;
     }
 
-    // 生而平等 / 扭曲虛空 / 地獄烈焰：敵方場面明顯優於我方時才開
-    if (def.id === 'c049' || def.id === 'c112' || def.id === 'c107') {
+    // 生而平等 / 扭曲虛空 / 地獄烈焰 / 絕命亂鬥 / 聖光炸彈：敵方場面明顯優於我方時才開
+    const spEffs = (def.effects && def.effects.spell) || [];
+    if (def.id === 'c049' || def.id === 'c112' || def.id === 'c107' || spEffs.some(e => e.op === 'brawl' || e.op === 'lightbomb')) {
       if (def.id === 'c107' && ai.hp <= 3 && enemy.hp > 3) return false;
       const aiPower = ai.board.reduce((s, m) => s + evaluateMinionThreat(engine, m), 0);
       const enPower = enemy.board.reduce((s, m) => s + evaluateMinionThreat(engine, m), 0);
       return enPower >= aiPower + 5;
+    }
+
+    // 復活術類法術：墓地必須有死過的友方手下
+    if (spEffs.some(e => e.op === 'resurrect_friendly') && ai.deadFriendlyMinionIds.length === 0) {
+      return false;
     }
 
     // 嗜血術 / 野蠻咆哮：場上至少有可攻擊角色
