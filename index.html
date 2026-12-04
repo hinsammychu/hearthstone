@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>爐石傳奇：旅店對決 — 200 張精繪基礎卡牌版</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== 頂部導覽工具列 ==================== -->
+    <header id="topbar">
+      <div class="brand" id="btn-home-logo" title="返回旅店大廳">
+        <span class="brand-crest" id="brand-crest-slot"></span>
+        <span class="brand-title">爐石傳奇：旅店對決</span>
+        <span class="brand-badge">200 精繪卡牌</span>
+      </div>
+      <nav class="top-actions">
+        <button id="nav-lobby" class="nav-btn active">旅店大廳</button>
+        <button id="nav-collection" class="nav-btn">卡牌收藏與組牌 <span id="collection-count-pill">200</span></button>
+        <button id="btn-rules" class="nav-btn">遊玩機制說明</button>
+        <button id="btn-sound" class="nav-btn icon-btn" title="切換音效"></button>
+      </nav>
+    </header>
+
+    <!-- ==================== 畫面 1：旅店對戰準備大廳 ==================== -->
+    <section id="screen-lobby" class="screen active">
+      <div class="lobby-container">
+        <div class="lobby-header">
+          <div class="lobby-ornament-line"></div>
+          <h1>選擇你的傳奇英雄與套牌</h1>
+          <p>九大經典職業・200 張精繪基礎卡牌・物理抽牌與衝撞打擊特效</p>
+        </div>
+
+        <div class="lobby-grid">
+          <!-- 左側：選擇我方職業與套牌 -->
+          <div class="lobby-panel">
+            <div class="panel-header-row">
+              <h2>1. 選擇出戰英雄</h2>
+              <span class="panel-hint">點擊肖像切換職業</span>
+            </div>
+            <div id="lobby-class-grid" class="hero-select-grid"></div>
+            <div class="deck-mode-row">
+              <label for="select-deck-source">出戰套牌</label>
+              <select id="select-deck-source"></select>
+              <button id="btn-edit-selected-deck" class="secondary-btn small-btn">編輯套牌</button>
+            </div>
+          </div>
+
+          <!-- 右側：英雄預覽與對手設定 -->
+          <div class="lobby-panel match-setup-panel">
+            <div class="panel-header-row">
+              <h2>2. 英雄資訊與對局設定</h2>
+              <span class="panel-hint">標準 30 血・30 張套牌</span>
+            </div>
+
+            <div id="selected-hero-preview" class="hero-showcase"></div>
+
+            <div class="setup-controls">
+              <div class="control-group">
+                <label for="select-ai-class">對手職業</label>
+                <select id="select-ai-class">
+                  <option value="random">隨機職業對手</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="select-turn-order">先後手規則</label>
+                <select id="select-turn-order">
+                  <option value="random">隨機決定先後手（標準對戰）</option>
+                  <option value="first">我方固定先手（起始 3 張手牌）</option>
+                  <option value="second">我方固定後手（起始 4 張 + 幸運幣）</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="btn-start-match" class="play-big-btn">
+              <span class="btn-swords-icon" id="start-btn-icon"></span>
+              <span>進入旅店開始對戰</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2：卡牌收藏館與 30 張組牌器 ==================== -->
+    <section id="screen-collection" class="screen">
+      <div class="collection-layout">
+        <!-- 左側卡牌瀏覽區 -->
+        <div class="collection-main">
+          <div class="collection-filters">
+            <div id="filter-class-tabs" class="class-tabs"></div>
+
+            <div class="filter-bar-row">
+              <div id="filter-mana-pills" class="mana-pills">
+                <button class="mana-pill active" data-mana="all">全部</button>
+                <button class="mana-pill" data-mana="0">0</button>
+                <button class="mana-pill" data-mana="1">1</button>
+                <button class="mana-pill" data-mana="2">2</button>
+                <button class="mana-pill" data-mana="3">3</button>
+                <button class="mana-pill" data-mana="4">4</button>
+                <button class="mana-pill" data-mana="5">5</button>
+                <button class="mana-pill" data-mana="6">6</button>
+                <button class="mana-pill" data-mana="7+">7+</button>
+              </div>
+
+              <select id="filter-card-type" class="compact-select">
+                <option value="all">所有類型</option>
+                <option value="minion">手下</option>
+                <option value="spell">法術</option>
+                <option value="weapon">武器</option>
+                <option value="secret">秘密</option>
+              </select>
+
+              <input type="text" id="filter-search" class="search-input" placeholder="搜尋卡名、效果、種族（如：嘲諷、野獸、連擊）..." />
+              <span id="collection-result-stat" class="result-stat">顯示 200 張</span>
+            </div>
+          </div>
+
+          <div id="collection-cards-grid" class="collection-grid"></div>
+        </div>
+
+        <!-- 右側 30 張套牌構築面板 -->
+        <aside class="deck-builder-sidebar">
+          <div class="deck-sidebar-header">
+            <div class="deck-class-row">
+              <label for="builder-class-select">組牌職業</label>
+              <select id="builder-class-select"></select>
+            </div>
+            <input type="text" id="builder-deck-name" class="deck-name-input" maxlength="20" placeholder="輸入自訂套牌名稱..." />
+            <div class="deck-count-bar">
+              <span>套牌張數（同名上限 2 張）</span>
+              <strong id="builder-card-count">30 / 30</strong>
+            </div>
+            <!-- 法力曲線長條圖 -->
+            <div id="builder-mana-curve" class="mana-curve-box"></div>
+          </div>
+
+          <div id="builder-deck-list" class="deck-card-list"></div>
+
+          <div class="deck-sidebar-actions">
+            <button id="btn-deck-starter" class="secondary-btn small-btn" title="載入此職業推薦套牌">預設套牌</button>
+            <button id="btn-deck-autocomplete" class="secondary-btn small-btn" title="自動補齊剩餘卡牌至 30 張">智能補滿</button>
+            <button id="btn-deck-clear" class="secondary-btn small-btn danger-text">清空</button>
+            <button id="btn-deck-save" class="primary-btn">儲存套牌</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 3：爐石戰記核心戰場 ==================== -->
+    <section id="screen-battle" class="screen">
+      <div id="battlefield" class="battlefield">
+        <!-- 左側歷史紀錄與快捷投降區 -->
+        <aside class="battle-left-rail">
+          <div class="turn-indicator-box">
+            <div class="turn-num" id="ui-turn-num">第 1 回合</div>
+            <div class="turn-owner" id="ui-turn-owner">準備中</div>
+          </div>
+          <div class="history-title">戰場行動紀錄</div>
+          <div id="combat-log-list" class="combat-log-list"></div>
+          <div class="battle-utility-btns">
+            <button id="btn-emote-toggle" class="secondary-btn small-btn"></button>
+            <button id="btn-concede" class="secondary-btn small-btn danger-text"></button>
+          </div>
+        </aside>
+
+        <!-- 中央主牌桌 -->
+        <main class="board-stage" id="board-stage">
+          <div class="board-corner corner-tl"></div>
+          <div class="board-corner corner-tr"></div>
+          <div class="board-corner corner-bl"></div>
+          <div class="board-corner corner-br"></div>
+
+          <!-- 對手手牌與英雄區 -->
+          <div class="enemy-zone">
+            <div id="enemy-hand" class="enemy-hand-row"></div>
+
+            <div class="hero-cluster enemy-hero-cluster">
+              <div id="enemy-weapon-slot" class="weapon-slot"></div>
+              <div id="enemy-hero-box" class="hero-portrait-box" data-target-uid="hero_1">
+                <div id="enemy-secrets-row" class="secrets-row"></div>
+                <div id="enemy-hero-art" class="hero-art-inner"></div>
+                <div class="hero-name-plate" id="enemy-hero-name">對手</div>
+                <div id="enemy-hero-atk" class="stat-orb atk-orb hidden"></div>
+                <div id="enemy-hero-armor" class="stat-orb armor-orb hidden"></div>
+                <div id="enemy-hero-hp" class="stat-orb hp-orb"></div>
+                <div id="enemy-emote-bubble" class="emote-bubble hidden"></div>
+              </div>
+              <div id="enemy-heropower-slot" class="heropower-slot disabled"></div>
+            </div>
+
+            <div class="side-status enemy-side-status">
+              <div class="mana-pill-readout" id="enemy-mana-text"></div>
+              <div class="deck-stack-widget" id="enemy-deck-box" title="對手剩餘牌庫">
+                <div class="deck-stack-cardback"></div>
+                <span id="enemy-deck-count" class="deck-count-num">26</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中央雙排手下戰場 -->
+          <div class="minions-arena">
+            <div id="enemy-board" class="minion-row enemy-minion-row"></div>
+            <div class="board-divider">
+              <div class="board-center-crest"></div>
+              <div id="targeting-hint-bar" class="targeting-hint hidden">
+                <span id="targeting-hint-text">請選擇目標（右鍵或按 Esc 取消）</span>
+                <button id="btn-cancel-target" class="cancel-pill">取消</button>
+              </div>
+            </div>
+            <div id="player-board" class="minion-row player-minion-row"></div>
+          </div>
+
+          <!-- 右側結束回合按鈕與我方牌庫疊 -->
+          <div class="end-turn-dock">
+            <button id="btn-end-turn" class="end-turn-btn">結束回合</button>
+          </div>
+
+          <!-- 我方英雄、法力水晶與扇形手牌區 -->
+          <div class="player-zone">
+            <div class="hero-cluster player-hero-cluster">
+              <div id="player-weapon-slot" class="weapon-slot"></div>
+              <div id="player-hero-box" class="hero-portrait-box" data-target-uid="hero_0">
+                <div id="player-secrets-row" class="secrets-row"></div>
+                <div id="player-hero-art" class="hero-art-inner"></div>
+                <div class="hero-name-plate" id="player-hero-name">玩家</div>
+                <div id="player-hero-atk" class="stat-orb atk-orb hidden"></div>
+                <div id="player-hero-armor" class="stat-orb armor-orb hidden"></div>
+                <div id="player-hero-hp" class="stat-orb hp-orb"></div>
+                <div id="player-emote-bubble" class="emote-bubble hidden"></div>
+                <!-- 表情選單 -->
+                <div id="emote-menu" class="emote-menu hidden">
+                  <button data-emote="start">問候</button>
+                  <button data-emote="wellPlayed">打得不錯</button>
+                  <button data-emote="thanks">感謝</button>
+                  <button data-emote="oops">失誤了</button>
+                  <button data-emote="threaten">威脅</button>
+                </div>
+              </div>
+              <div id="player-heropower-slot" class="heropower-slot"></div>
+            </div>
+
+            <div class="player-hud-bar">
+              <div class="mana-tray-wrap">
+                <span id="player-mana-nums" class="mana-nums">0/0</span>
+                <div id="player-mana-crystals" class="mana-crystals-row"></div>
+                <span id="player-overload-badge" class="overload-badge hidden"></span>
+              </div>
+              <div class="deck-stack-widget player-deck-widget" id="player-deck-box" title="我方剩餘牌庫">
+                <div class="deck-stack-cardback"></div>
+                <span id="player-deck-count" class="deck-count-num">27</span>
+              </div>
+            </div>
+
+            <div id="player-hand" class="player-hand-row"></div>
+          </div>
+
+          <!-- 動態瞄準箭頭 SVG 圖層 -->
+          <svg id="aim-svg-layer" class="aim-svg-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="aim-grad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#ef4444" />
+              </linearGradient>
+              <marker id="aim-arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                <polygon points="0,0 10,5 0,10 2.5,5" fill="#ef4444" />
+              </marker>
+            </defs>
+            <path id="aim-path" d="" fill="none" stroke="url(#aim-grad)" stroke-width="6" stroke-dasharray="12 7" marker-end="url(#aim-arrowhead)" class="hidden" />
+          </svg>
+
+          <!-- 抽牌、出牌、近戰衝撞、法術彈道與死亡特效舞台層 -->
+          <div id="anim-stage-layer" class="anim-stage-layer"></div>
+          <div id="fx-layer" class="fx-layer"></div>
+          <div id="hover-card-preview" class="hover-card-preview hidden"></div>
+          <div id="banner-toast" class="banner-toast hidden"></div>
+        </main>
+      </div>
+
+      <!-- 起手調度 (Mulligan) 遮罩 -->
+      <div id="mulligan-modal" class="modal-backdrop hidden">
+        <div class="mulligan-box">
+          <h2>起手調度階段</h2>
+          <p id="mulligan-subtitle">點擊不想留下的手牌進行替換（每位玩家僅一次機會）</p>
+          <div id="mulligan-cards-row" class="mulligan-cards-row"></div>
+          <button id="btn-confirm-mulligan" class="play-big-btn">確認起手牌</button>
+        </div>
+      </div>
+
+      <!-- 德魯伊「抉擇」(Choose One) 遮罩 -->
+      <div id="choose-one-modal" class="modal-backdrop hidden">
+        <div class="choose-one-box">
+          <h2 id="choose-one-title">抉擇：請選擇一種效果</h2>
+          <div id="choose-one-options" class="choose-one-options"></div>
+          <button id="btn-cancel-choose" class="secondary-btn">取消出牌</button>
+        </div>
+      </div>
+
+      <!-- 勝負結算畫面 -->
+      <div id="gameover-modal" class="modal-backdrop hidden">
+        <div class="gameover-box">
+          <div id="gameover-emblem" class="gameover-emblem"></div>
+          <h2 id="gameover-title">勝利！</h2>
+          <p id="gameover-desc">你成功擊敗了對手！</p>
+          <div class="gameover-actions">
+            <button id="btn-rematch" class="play-big-btn">再戰一局</button>
+            <button id="btn-back-lobby" class="secondary-btn">返回旅店大廳</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 彈窗：卡牌放大檢視與關鍵字說明 ==================== -->
+    <div id="card-inspect-modal" class="modal-backdrop hidden">
+      <div class="inspect-box">
+        <div id="inspect-card-holder"></div>
+        <div class="inspect-details">
+          <h3 id="inspect-title">卡牌詳情</h3>
+          <p id="inspect-meta" class="inspect-meta"></p>
+          <div id="inspect-keywords" class="inspect-keywords"></div>
+          <button id="btn-close-inspect" class="secondary-btn">關閉視窗</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 彈窗：遊玩機制與規則總覽 ==================== -->
+    <div id="rules-modal" class="modal-backdrop hidden">
+      <div class="rules-box">
+        <div class="rules-header">
+          <h2>《爐石傳奇：旅店對決》完整遊玩機制說明</h2>
+          <button id="btn-close-rules" class="secondary-btn small-btn">關閉</button>
+        </div>
+        <div class="rules-content">
+          <div class="rule-card">
+            <h3>1. 對戰與法力水晶機制</h3>
+            <ul>
+              <li><strong>英雄與套牌</strong>：雙方英雄起始擁有 <strong>30 點生命值</strong>，使用 <strong>30 張卡牌</strong>組成的套牌（同名卡上限 2 張）。</li>
+              <li><strong>先後手與起手調度</strong>：先手抽 3 張牌；後手抽 4 張牌並額外獲得 0 費<strong>「幸運幣」</strong>（當回合 +1 法力）。開局可任選手牌替換一次。</li>
+              <li><strong>法力成長與上限</strong>：每回合開始時最大法力水晶 +1（上限 10 顆）並自動補滿。手牌上限為 <strong>10 張</strong>（超抽會爆牌燒毀），單邊戰場手下上限為 <strong>7 個</strong>。</li>
+              <li><strong>疲勞傷害</strong>：當牌庫抽空後，每次抽牌會累積遞增的疲勞傷害（1、2、3、4… 點）。</li>
+            </ul>
+          </div>
+          <div class="rule-card">
+            <h3>2. 關鍵字與職業專屬機制</h3>
+            <ul>
+              <li><strong>嘲諷 / 聖盾術 / 潛行</strong>：敵人必須優先攻擊非潛行的<strong>嘲諷</strong>手下；<strong>聖盾術</strong>可抵擋下一次傷害；<strong>潛行</strong>在攻擊前無法被敵方指定。</li>
+              <li><strong>衝鋒 / 突襲 / 風怒</strong>：新召喚手下需等下回合才能攻擊；<strong>衝鋒</strong>可立即攻擊任何敵人；<strong>突襲</strong>進場當回合可立即攻擊敵方手下；<strong>風怒</strong>每回合可攻擊兩次。</li>
+              <li><strong>劇毒 / 生命竊取 / 魔免</strong>：<strong>劇毒</strong>對任何手下造成傷害即消滅之；<strong>生命竊取</strong>傷害等量治療英雄；<strong>魔免</strong>無法被法術或英雄技能指定。</li>
+              <li><strong>戰吼 / 死亡之聲 / 沉默 / 冰凍</strong>：<strong>戰吼</strong>於手牌打出進場時觸發；<strong>死亡之聲</strong>於死亡時觸發；<strong>沉默</strong>清除一切文字與增益；<strong>冰凍</strong>使目標失去下一次攻擊機會。</li>
+              <li><strong>連擊 / 超載 / 抉擇 / 秘密 / 武器</strong>：盜賊<strong>連擊</strong>在本回合已出過牌時強化（手牌泛金光）；薩滿<strong>超載</strong>鎖定下回合法力；德魯伊<strong>抉擇</strong>可二選一；法獵聖<strong>秘密</strong>在對手回合自動觸發；裝備<strong>武器</strong>讓英雄親自揮砍！</li>
+            </ul>
+          </div>
+          <div class="rule-card">
+            <h3>3. 互動與快捷操作</h3>
+            <ul>
+              <li><strong>懸停預覽與右鍵放大</strong>：將滑鼠移到場上手下、武器或英雄技能上即可即時顯示清晰卡牌預覽；對任意卡牌按<strong>滑鼠右鍵</strong>可開啟完整關鍵字說明。</li>
+              <li><strong>出牌與站位</strong>：點擊發光手牌，若是手下且場上已有隨從，可點擊<strong>「＋」插入槽</strong>自由決定左右站位。</li>
+              <li><strong>攻擊與取消</strong>：點擊泛綠光的我方手下或英雄，再點擊敵方目標即可發動衝撞攻擊；按<strong>右鍵</strong>或 <strong>Esc</strong> 即可取消。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/cards.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
